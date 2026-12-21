@@ -722,9 +722,24 @@ export default function TableToCraneHero() {
     const faceCount = CRANE_FACES.length;
     const finalFrame = solvedFrames[solvedFrames.length - 1];
 
-    // Compute pure wing-flap weights along the wing axis perpendicular to Head(-0.62,-0.78) -> Tail(+0.62,+0.78)
-    // Wing axis unit vector ≈ (+0.78, -0.62) in model XZ space
+    // Wing / neck / tail articulation weights, derived from the 100% folded frame.
+    // Body axis runs from node 0 (beak tip) to node 2 (tail tip) in model XZ.
+    const hx0 = finalFrame[0];
+    const hz0 = finalFrame[2];
+    const bdx = finalFrame[2 * 3] - hx0;
+    const bdz = finalFrame[2 * 3 + 2] - hz0;
+    const bodyLen = Math.hypot(bdx, bdz) || 1;
+    const bux = bdx / bodyLen; // unit vector pointing toward the tail
+    const buz = bdz / bodyLen;
+    const wux = -buz; // wing axis, perpendicular to the body
+    const wuz = bux;
+
     const wingWeight = new Float32Array(nodeCount);
+    const neckWeight = new Float32Array(nodeCount);
+    const tailWeight = new Float32Array(nodeCount);
+    // Neck pivots where the raised neck meets the body; tail pivots at the back of the body.
+    const neckPivotBody = 0.40 * bodyLen;
+    const tailPivotBody = 0.93 * bodyLen;
     for (let i = 0; i < nodeCount; i++) {
       const x = finalFrame[i * 3];
       const z = finalFrame[i * 3 + 2];
@@ -732,9 +747,30 @@ export default function TableToCraneHero() {
       const bodyProj = Math.abs(x * 0.62 + z * 0.78);
       // Only nodes extending along the two spread wings (not neck/beak/tail)
       if (wingProj > 0.24 && wingProj > bodyProj * 0.9) {
-        wingWeight[i] = clamp01((wingProj - 0.24) / 0.72);
+        wingWeight[i] = Math.pow(clamp01((wingProj - 0.24) / 0.72), 1.25);
+      }
+
+      const along = (x - hx0) * bux + (z - hz0) * buz;
+      const across = Math.abs((x - hx0) * wux + (z - hz0) * wuz);
+      // Neck + head: beak tip (node 0) and the raised neck cluster just behind it.
+      if (along < neckPivotBody && across < 0.12) {
+        neckWeight[i] = smoothstep((neckPivotBody - along) / (neckPivotBody * 0.75));
+      }
+      // Tail: the single raised tail tip (node 2).
+      if (along > tailPivotBody && across < 0.12) {
+        tailWeight[i] = smoothstep((along - tailPivotBody) / (bodyLen - tailPivotBody));
       }
     }
+    const neckPivot: [number, number, number] = [
+      hx0 + bux * neckPivotBody,
+      0.0,
+      hz0 + buz * neckPivotBody,
+    ];
+    const tailPivot: [number, number, number] = [
+      hx0 + bux * tailPivotBody,
+      -0.05,
+      hz0 + buz * tailPivotBody,
+    ];
 
     // 2. Three.js Full-Viewport Cinematic Scene
     const width = container.clientWidth || window.innerWidth;
@@ -941,10 +977,63 @@ export default function TableToCraneHero() {
       const a0 = solvedFrames[f0];
       const a1 = solvedFrames[f1];
 
-      // Graceful 2.5 wing-beats during fly-away on the single unbroken mesh
-      const flapAmp = fly > 0
-        ? Math.sin(fly * Math.PI * 5.0) * 0.24 * smoothstep(fly * 3.5)
-        : 0;
+      // Flight articulation on the single unbroken sheet:
+      //   fly 0.00 -> 0.62: two big, slow, graceful wingbeats (strong downstroke, unhurried upstroke)
+      //   fly 0.62 -> 1.00: wings settle into a gentle dihedral and the crane soars out in a glide.
+      const flapStart = 0.03;
+      const flapEnd = 0.62;
+      const flapU = clamp01((fly - flapStart) / (flapEnd - flapStart));
+      const flapEnv =
+        smoothstep((fly - flapStart) / 0.07) * (1 - smoothstep((fly - (flapEnd - 0.12)) / 0.16));
+      // One stroke cycle in [0, 2): asymmetric — quicker downstroke, slower buoyant recovery.
+      const cyclePos = (flapU * 2) % 1;
+      let stroke: number;
+      if (cyclePos < 0.42) {
+        stroke = lerp(1, -1, smoothstep(cyclePos / 0.42)); // raised -> swept down
+      } else {
+        stroke = lerp(-1, 1, smoothstep((cyclePos - 0.42) / 0.58)); // slow recovery up
+      }
+      if (flapU >= 1) stroke = 1;
+      const flapSignal = stroke * flapEnv; // +1 wings up, -1 wings down
+      const glideBlend = smoothstep((fly - 0.58) / 0.2);
+      const glideFloat = Math.sin(fly * Math.PI * 2.2) * 0.018 * glideBlend;
+      // Big sweeping amplitude (~0.50) vs the old 0.18; glide holds a soft dihedral.
+      const flapAmp = flapSignal * 0.5 + glideBlend * 0.07 + glideFloat;
+      // Subtle buoyant body lift on each downstroke.
+      const strokeLift = Math.max(0, -flapSignal) * 0.055;
+
+      // Head/neck & tail: poised reach at launch, counter-balance each wingbeat,
+      // then stretch forward / stream behind during the glide.
+      const launch = rangeT(t, 0.70, 0.82);
+      const neckAngle =
+        launch * 0.10 + flapSignal * 0.13 + glideBlend * 0.05;
+      const neckReach = launch * 0.03 + Math.max(0, -flapSignal) * 0.035 + glideBlend * 0.09;
+      const tailAngle =
+        -launch * 0.05 - flapSignal * 0.11 - glideBlend * 0.06;
+
+      // Rotate a weighted node around the wing axis through a pivot (pitch in the body plane).
+      const pitchNode = (
+        i3: number,
+        w: number,
+        angle: number,
+        pivot: [number, number, number]
+      ) => {
+        if (w <= 0 || Math.abs(angle) < 1e-5) return;
+        const th = angle * w;
+        const cs = Math.cos(th);
+        const sn = Math.sin(th);
+        const rx = currentNodes[i3] - pivot[0];
+        const ry = currentNodes[i3 + 1] - pivot[1];
+        const rz = currentNodes[i3 + 2] - pivot[2];
+        // Rodrigues rotation around axis (wux, 0, wuz)
+        const dot = wux * rx + wuz * rz;
+        const cx = -wuz * ry;
+        const cy = wuz * rx - wux * rz;
+        const cz = wux * ry;
+        currentNodes[i3] = pivot[0] + rx * cs + cx * sn + wux * dot * (1 - cs);
+        currentNodes[i3 + 1] = pivot[1] + ry * cs + cy * sn;
+        currentNodes[i3 + 2] = pivot[2] + rz * cs + cz * sn + wuz * dot * (1 - cs);
+      };
 
       for (let i = 0; i < nodeCount; i++) {
         const i3 = i * 3;
@@ -952,6 +1041,15 @@ export default function TableToCraneHero() {
         currentNodes[i3 + 1] =
           a0[i3 + 1] + (a1[i3 + 1] - a0[i3 + 1]) * frac + wingWeight[i] * flapAmp;
         currentNodes[i3 + 2] = a0[i3 + 2] + (a1[i3 + 2] - a0[i3 + 2]) * frac;
+
+        if (foldProgress > 0.98) {
+          pitchNode(i3, neckWeight[i], neckAngle, neckPivot);
+          if (neckWeight[i] > 0) {
+            currentNodes[i3] -= bux * neckReach * neckWeight[i];
+            currentNodes[i3 + 2] -= buz * neckReach * neckWeight[i];
+          }
+          pitchNode(i3, tailWeight[i], tailAngle, tailPivot);
+        }
       }
 
       // Update triangle mesh positions
@@ -1033,7 +1131,7 @@ export default function TableToCraneHero() {
       }
 
       const dir = s.steerDirX; // +1 = screen-right, -1 = screen-left
-      const targetTurnRotY = dir > 0 ? 3.78 : 1.48; // +3.78 faces beak right, +1.48 faces beak left!
+      const targetTurnRotY = dir > 0 ? 4.86 : 1.72; // +3.78 faces beak right, +1.48 faces beak left!
 
       const baseRotX =
         lerp(Math.PI / 2, 1.12, tiltStage) * (1 - orbitStage) +
@@ -1069,7 +1167,7 @@ export default function TableToCraneHero() {
         turn * 0.05 +
         fly * (0.18 + verticalLift * 0.25) +
         flyAccel * (0.25 + verticalLift * 0.75) +
-        (fly > 0 ? Math.sin(fly * Math.PI * 5.0) * 0.04 : 0);
+        strokeLift;
       const flyZ = -flyAccel * 0.35;
 
       craneGroup.position.set(baseX + flyX, baseY + flyY, flyZ);
