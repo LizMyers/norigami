@@ -20,10 +20,10 @@ interface PaperPreset {
 }
 
 const PAPERS: readonly PaperPreset[] = [
-  { id: 'persimmon', label: 'Persimmon', swatch: '#C0673C', mountain: '#642812', valley: '#F5D6BE' },
-  { id: 'indigo', label: 'Indigo', swatch: '#3B4D7A', mountain: '#18213A', valley: '#C8D4EB' },
-  { id: 'moss', label: 'Moss', swatch: '#5E714C', mountain: '#2B3720', valley: '#D7E2C9' },
-  { id: 'asanoha', label: 'Asanoha', swatch: 'conic-gradient(from 30deg, #F6EFE3 0 90deg, #C0673C 90deg 180deg, #3B4D7A 180deg 270deg, #B08D3E 270deg 360deg)', mountain: '#5E3824', valley: '#EFE4D0' },
+  { id: 'persimmon', label: 'Persimmon', swatch: '#C0673C', mountain: '#9C4D2A', valley: '#F2DAC7' },
+  { id: 'indigo', label: 'Indigo', swatch: '#3B4D7A', mountain: '#2C3B61', valley: '#CFD9EC' },
+  { id: 'moss', label: 'Moss', swatch: '#5E714C', mountain: '#48593A', valley: '#DCE5D1' },
+  { id: 'asanoha', label: 'Asanoha', swatch: 'conic-gradient(from 30deg, #F6EFE3 0 90deg, #C0673C 90deg 180deg, #3B4D7A 180deg 270deg, #B08D3E 270deg 360deg)', mountain: '#9E7B64', valley: '#F2EAE0' },
 ] as const;
 
 const STAGES = [
@@ -660,9 +660,9 @@ export default function TableToCraneHero() {
       depthWrite: false,
       opacity: 0.55,
     });
-    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.0), shadowMat);
+    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.85, 0.62), shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.set(0.1, -1.16, 0);
+    shadowPlane.position.set(0.08, -0.78, 0);
     scene.add(shadowPlane);
 
     const currentNodes = new Float32Array(nodeCount * 3);
@@ -758,9 +758,10 @@ export default function TableToCraneHero() {
       frontPaperMat.opacity = exitFade;
       backPaperMat.opacity = exitFade;
 
-      const creaseStrength = creaseDraw * lerp(1.0, 0.28, foldProgress) * exitFade;
-      mMat.opacity = creaseStrength * 0.58;
-      vMat.opacity = creaseStrength * 0.65;
+      const creaseFadeOut = 1 - smoothstep((t - 0.16) / 0.24);
+      const creaseStrength = creaseDraw * lerp(0.03, 1.0, creaseFadeOut) * exitFade;
+      mMat.opacity = creaseStrength * 0.22;
+      vMat.opacity = creaseStrength * 0.26;
 
       // 3. Dramatic 3/4 Crane Orientation -> Hero Pause -> Decisive Banked Turn -> Fly Away!
       // Model space at 100% fold:
@@ -788,8 +789,8 @@ export default function TableToCraneHero() {
       craneGroup.rotation.y = baseRotY + stateRef.current.smoothPointerX * 0.24;
       craneGroup.rotation.z = baseRotZ;
 
-      // Commanding full-screen scale
-      const scaleVal = lerp(0.95, 1.62, foldProgress) * lerp(1.0, 0.82, fly);
+      // Refined Japandi scale (40% smaller for generous architectural breathing room)
+      const scaleVal = lerp(0.57, 0.97, foldProgress) * lerp(1.0, 0.82, fly);
       craneGroup.scale.setScalar(scaleVal);
 
       // Position: centered cleanly above bottom dock during fold & hero pause,
