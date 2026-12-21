@@ -1,25 +1,42 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
-  CRANE_CREASES,
-  CRANE_EDGES,
   CRANE_FACES,
-  CRANE_NODES,
+  CRANE_MOUNTAIN_EDGES,
+  CRANE_NODE_COUNT,
+  CRANE_SOLVED_FRAMES,
   CRANE_UVS,
-} from '../data/craneCreasePattern';
-import { OrigamiSolver } from '../lib/origamiSolver';
+  CRANE_VALLEY_EDGES,
+} from '../data/craneSolvedFrames';
+
+type PaperId = 'persimmon' | 'indigo' | 'moss' | 'asanoha';
+
+interface PaperPreset {
+  id: PaperId;
+  label: string;
+  swatch: string;
+  mountain: string;
+  valley: string;
+}
+
+const PAPERS: readonly PaperPreset[] = [
+  { id: 'persimmon', label: 'Persimmon', swatch: '#C0673C', mountain: '#642812', valley: '#F5D6BE' },
+  { id: 'indigo', label: 'Indigo', swatch: '#3B4D7A', mountain: '#18213A', valley: '#C8D4EB' },
+  { id: 'moss', label: 'Moss', swatch: '#5E714C', mountain: '#2B3720', valley: '#D7E2C9' },
+  { id: 'asanoha', label: 'Asanoha', swatch: 'conic-gradient(from 30deg, #F6EFE3 0 90deg, #C0673C 90deg 180deg, #3B4D7A 180deg 270deg, #B08D3E 270deg 360deg)', mountain: '#5E3824', valley: '#EFE4D0' },
+] as const;
 
 const STAGES = [
   { id: '01', label: '01 · Data Table', target: 0 },
-  { id: '02', label: '02 · Crease Lines', target: 0.24 },
-  { id: '03', label: '03 · Folding', target: 0.56 },
-  { id: '04', label: '04 · Take Flight', target: 0.82 },
+  { id: '02', label: '02 · Crease Lines', target: 0.14 },
+  { id: '03', label: '03 · Folding', target: 0.62 },
+  { id: '04', label: '04 · Take Flight', target: 0.88 },
 ] as const;
 
 function getStageIndex(t: number): number {
-  if (t < 0.14) return 0;
-  if (t < 0.3) return 1;
-  if (t < 0.8) return 2;
+  if (t < 0.08) return 0;
+  if (t < 0.18) return 1;
+  if (t < 0.72) return 2;
   return 3;
 }
 
@@ -32,6 +49,11 @@ function smoothstep(x: number): number {
   return c * c * (3 - 2 * c);
 }
 
+function easeInOutCubic(x: number): number {
+  const c = clamp01(x);
+  return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+}
+
 function rangeT(t: number, start: number, end: number): number {
   return smoothstep((t - start) / (end - start));
 }
@@ -40,18 +62,62 @@ function lerp(a: number, b: number, k: number): number {
   return a + (b - a) * k;
 }
 
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
 // ============================================================================
-// High-DPI Notion Data Table CanvasTexture (1024x1024)
+// High-DPI Notion Data Table CanvasTexture (crisp front OR subtle underside!)
 // ============================================================================
-function createNotionTableTexture(): THREE.CanvasTexture {
+function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture {
   const size = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#FFFFFF';
+  // Base surface: crisp white for front table, warm washi cream for underside imprint
+  ctx.fillStyle = subtleUnderside ? '#F5F0E6' : '#FFFFFF';
   ctx.fillRect(0, 0, size, size);
+
+  if (subtleUnderside) {
+    // Tactile washi fibers on the underside sheet
+    for (let i = 0; i < 420; i++) {
+      const fx = ((i * 7919) % 1000) / 1000 * size;
+      const fy = ((i * 6271) % 1000) / 1000 * size;
+      const len = 10 + ((i * 3571) % 24);
+      const ang = ((i * 1997) % 628) / 100;
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(130, 114, 96, 0.055)' : 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len);
+      ctx.stroke();
+    }
+  }
+
+  ctx.save();
+  if (subtleUnderside) {
+    // Understated, refined low-contrast imprint true to the original sheet
+    ctx.globalAlpha = 0.26;
+  }
 
   const pad = 44;
   const innerW = size - pad * 2;
@@ -92,109 +158,116 @@ function createNotionTableTexture(): THREE.CanvasTexture {
   ctx.textAlign = 'left';
 
   const colWidths = [
-    Math.round(innerW * 0.37),
-    Math.round(innerW * 0.23),
+    Math.round(innerW * 0.36),
+    Math.round(innerW * 0.24),
     Math.round(innerW * 0.2),
-    innerW - Math.round(innerW * 0.37) - Math.round(innerW * 0.23) - Math.round(innerW * 0.2),
+    Math.round(innerW * 0.2),
   ];
-  const colX = [pad];
-  for (let i = 0; i < 3; i++) colX.push(colX[i] + colWidths[i]);
+  const colX = [
+    pad,
+    pad + colWidths[0],
+    pad + colWidths[0] + colWidths[1],
+    pad + colWidths[0] + colWidths[1] + colWidths[2],
+  ];
 
-  const headerY = 112;
-  const headerH = 72;
-  ctx.fillStyle = '#FCFCFA';
-  ctx.fillRect(4, headerY, size - 8, headerH);
+  // Column header row
+  const headY = 112;
+  const headH = 68;
+  ctx.fillStyle = '#FCFAF7';
+  ctx.fillRect(4, headY, size - 8, headH);
   ctx.strokeStyle = '#E6E1D8';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(4, headerY + headerH);
-  ctx.lineTo(size - 4, headerY + headerH);
+  ctx.moveTo(4, headY + headH);
+  ctx.lineTo(size - 4, headY + headH);
   ctx.stroke();
 
-  const headers = ['System', 'Status', 'Area', 'Cadence'];
-  ctx.fillStyle = '#66615B';
-  ctx.font = '500 21px "IBM Plex Sans", -apple-system, sans-serif';
-  headers.forEach((h, i) => {
-    ctx.fillText(h, colX[i] + 16, headerY + headerH / 2 + 1);
+  const headers = ['System', 'Status', 'Lead', 'Cadence'];
+  ctx.fillStyle = '#7A736B';
+  ctx.font = '600 20px "IBM Plex Sans", -apple-system, sans-serif';
+  headers.forEach((h, idx) => {
+    ctx.fillText(h, colX[idx] + 10, headY + headH / 2);
   });
 
-  const rows = [
-    { system: 'Client Onboarding', status: 'Active', pillBg: '#EAF0E4', pillFg: '#4B5E3B', area: 'Delivery', cadence: 'Weekly' },
-    { system: 'Quarterly OKRs', status: 'In Review', pillBg: '#E9EEF6', pillFg: '#3B4D7A', area: 'Strategy', cadence: 'Quarterly' },
-    { system: 'Design System', status: 'Shipped', pillBg: '#FBF1EB', pillFg: '#A14D29', area: 'Brand', cadence: 'Ongoing' },
-    { system: 'Sprint Triage', status: 'Active', pillBg: '#EAF0E4', pillFg: '#4B5E3B', area: 'Product', cadence: 'Bi-weekly' },
-    { system: 'Hiring Pipeline', status: 'Planned', pillBg: '#F7F0DF', pillFg: '#8A6B26', area: 'People', cadence: 'Monthly' },
-    { system: 'Knowledge Wiki', status: 'Shipped', pillBg: '#FBF1EB', pillFg: '#A14D29', area: 'Ops', cadence: 'Continuous' },
+  const rows: [string, string, string, string, string, string][] = [
+    ['Client Onboarding', 'Active', '#E7F0E4', '#42593B', 'Delivery', 'Weekly'],
+    ['Quarterly OKRs', 'In Review', '#E6ECF5', '#32446B', 'Strategy', 'Quarterly'],
+    ['Design System', 'Shipped', '#FBECE4', '#A14D29', 'Brand', 'Ongoing'],
+    ['Sprint Triage', 'Active', '#E7F0E4', '#42593B', 'Product', 'Bi-weekly'],
+    ['Hiring Pipeline', 'Planned', '#F7F0DF', '#876926', 'People', 'Monthly'],
+    ['Knowledge Wiki', 'Shipped', '#FBECE4', '#A14D29', 'Ops', 'Continuous'],
   ];
 
-  const rowStartY = headerY + headerH;
+  const rowStartY = headY + headH;
   const rowH = 122;
 
-  rows.forEach((row, idx) => {
-    const y = rowStartY + idx * rowH;
-    ctx.fillStyle = idx % 2 === 0 ? '#FFFFFF' : '#FDFCF9';
-    ctx.fillRect(4, y, size - 8, rowH);
+  rows.forEach(([name, status, pillBg, pillFg, lead, cadence], rIdx) => {
+    const ry = rowStartY + rIdx * rowH;
+    const midY = ry + rowH / 2;
 
-    ctx.strokeStyle = '#E6E1D8';
-    ctx.lineWidth = 2;
+    if (rIdx % 2 === 1) {
+      ctx.fillStyle = '#FAF8F4';
+      ctx.fillRect(4, ry, size - 8, rowH);
+    }
+
+    ctx.strokeStyle = '#EAE5DC';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(4, y + rowH);
-    ctx.lineTo(size - 4, y + rowH);
+    ctx.moveTo(4, ry + rowH);
+    ctx.lineTo(size - 4, ry + rowH);
     ctx.stroke();
 
-    const midY = y + rowH / 2 + 1;
-
     ctx.fillStyle = '#1C1B19';
-    ctx.font = '600 25px "IBM Plex Sans", -apple-system, sans-serif';
-    ctx.fillText(row.system, colX[0] + 16, midY);
+    ctx.font = '600 23px "IBM Plex Sans", -apple-system, sans-serif';
+    ctx.fillText(name, colX[0] + 10, midY);
 
-    ctx.font = '500 20px "IBM Plex Sans", -apple-system, sans-serif';
-    const textW = ctx.measureText(row.status).width;
-    const pillW = textW + 32;
-    const pillH = 40;
-    const pillX = colX[1] + 16;
-    const pillY = midY - pillH / 2 - 1;
-    ctx.fillStyle = row.pillBg;
-    roundRect(ctx, pillX, pillY, pillW, pillH, 20);
+    ctx.font = '600 18px "IBM Plex Sans", -apple-system, sans-serif';
+    const textW = ctx.measureText(status).width;
+    const pillW = textW + 30;
+    const pillH = 38;
+    ctx.fillStyle = pillBg;
+    roundRect(ctx, colX[1] + 10, midY - pillH / 2, pillW, pillH, 19);
     ctx.fill();
-    ctx.fillStyle = row.pillFg;
-    ctx.fillText(row.status, pillX + 16, midY);
+    ctx.fillStyle = pillFg;
+    ctx.fillText(status, colX[1] + 25, midY + 1);
 
-    ctx.fillStyle = '#47433E';
-    ctx.font = '400 22px "IBM Plex Sans", -apple-system, sans-serif';
-    ctx.fillText(row.area, colX[2] + 16, midY);
+    ctx.fillStyle = '#534E48';
+    ctx.font = '500 21px "IBM Plex Sans", -apple-system, sans-serif';
+    ctx.fillText(lead, colX[2] + 10, midY);
 
-    ctx.fillStyle = '#66615B';
-    ctx.fillText(row.cadence, colX[3] + 16, midY);
+    ctx.fillStyle = '#7A736B';
+    ctx.font = '400 20px "IBM Plex Sans", -apple-system, sans-serif';
+    ctx.fillText(cadence, colX[3] + 10, midY);
   });
 
+  // Vertical column guides
   ctx.strokeStyle = '#ECE7DF';
-  ctx.lineWidth = 2;
-  for (let i = 1; i < 4; i++) {
+  ctx.lineWidth = 1.5;
+  for (let c = 1; c < colX.length; c++) {
     ctx.beginPath();
-    ctx.moveTo(colX[i], headerY);
-    ctx.lineTo(colX[i], rowStartY + rows.length * rowH);
+    ctx.moveTo(colX[c] - 4, headY);
+    ctx.lineTo(colX[c] - 4, rowStartY + rows.length * rowH);
     ctx.stroke();
   }
 
+  // Footer row
   const footY = rowStartY + rows.length * rowH;
-  ctx.fillStyle = '#FAF8F4';
-  ctx.fillRect(4, footY, size - 8, size - footY - 4);
-  ctx.fillStyle = '#8C857B';
-  ctx.font = '500 21px "IBM Plex Sans", -apple-system, sans-serif';
-  ctx.fillText('+ New system', pad + 16, footY + (size - footY) / 2);
+  ctx.fillStyle = '#928B82';
+  ctx.font = '500 20px "IBM Plex Sans", -apple-system, sans-serif';
+  ctx.fillText('+ New system', pad + 10, footY + (size - footY) / 2);
+
+  ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  tex.needsUpdate = true;
   return tex;
 }
 
 // ============================================================================
-// Persimmon Terracotta Washi Paper Texture
+// Solid Washi Paper CanvasTexture (Persimmon / Indigo / Moss)
 // ============================================================================
-function createWashiPaperTexture(topHex: string, midHex: string, botHex: string): THREE.CanvasTexture {
+function createSolidWashiTexture(baseHex: string, highlightHex: string, fiberAlpha = 0.08): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -202,26 +275,22 @@ function createWashiPaperTexture(topHex: string, midHex: string, botHex: string)
   const ctx = canvas.getContext('2d')!;
 
   const grad = ctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, topHex);
-  grad.addColorStop(0.5, midHex);
-  grad.addColorStop(1, botHex);
+  grad.addColorStop(0, highlightHex);
+  grad.addColorStop(0.55, baseHex);
+  grad.addColorStop(1, baseHex);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle fibrous washi grain
-  let seed = 7331;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  for (let i = 0; i < 1100; i++) {
-    const x = rand() * size;
-    const y = rand() * size;
-    const len = 8 + rand() * 28;
-    const angle = rand() * Math.PI * 2;
+  for (let i = 0; i < 650; i++) {
+    const x = ((i * 7919) % 1000) / 1000 * size;
+    const y = ((i * 6271) % 1000) / 1000 * size;
+    const len = 8 + ((i * 3571) % 24);
+    const angle = ((i * 1997) % 628) / 100;
     ctx.strokeStyle =
-      i % 2 === 0 ? 'rgba(255, 240, 228, 0.14)' : 'rgba(104, 42, 18, 0.09)';
-    ctx.lineWidth = 0.7 + rand() * 0.9;
+      i % 2 === 0
+        ? `rgba(255, 248, 238, ${fiberAlpha})`
+        : `rgba(28, 22, 18, ${fiberAlpha * 0.7})`;
+    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
@@ -230,67 +299,177 @@ function createWashiPaperTexture(topHex: string, midHex: string, botHex: string)
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
+  tex.anisotropy = 8;
   return tex;
 }
 
-function roundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+// ============================================================================
+// High-DPI Procedural Asanoha (Hemp-Leaf) Japanese Washi Chiyogami (1024x1024)
+// ============================================================================
+function createAsanohaWashiTexture(): THREE.CanvasTexture {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+
+  // Warm cream washi ground
+  const bg = ctx.createLinearGradient(0, 0, size, size);
+  bg.addColorStop(0, '#F8F2E7');
+  bg.addColorStop(1, '#EFE5D5');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle washi fibers
+  for (let i = 0; i < 600; i++) {
+    const x = ((i * 7919) % 1000) / 1000 * size;
+    const y = ((i * 6271) % 1000) / 1000 * size;
+    const len = 10 + ((i * 3571) % 22);
+    const angle = ((i * 1997) % 628) / 100;
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(176, 141, 62, 0.08)' : 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+    ctx.stroke();
+  }
+
+  // Geometric Asanoha star tiling in Persimmon, Indigo & Ochre-gold
+  const R = 74;
+  const dx = R * Math.sqrt(3);
+  const dy = R * 1.5;
+
+  const drawStar = (cx: number, cy: number, accentColor: string, altFill: string) => {
+    const verts: [number, number][] = [];
+    for (let k = 0; k < 6; k++) {
+      const a = (Math.PI / 3) * k - Math.PI / 2;
+      verts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+    }
+
+    // Soft alternating facet fills for tactile Japandi depth
+    for (let k = 0; k < 6; k++) {
+      const [x1, y1] = verts[k];
+      const [x2, y2] = verts[(k + 1) % 6];
+      const mx = (cx + x1 + x2) / 3;
+      const my = (cy + y1 + y2) / 3;
+
+      ctx.fillStyle = k % 2 === 0 ? altFill : 'rgba(255, 252, 246, 0.42)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x1, y1);
+      ctx.lineTo(mx, my);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Crisp outer hex & inner asanoha spokes
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 1.65;
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const [x1, y1] = verts[k];
+      const [x2, y2] = verts[(k + 1) % 6];
+      const mx = (cx + x1 + x2) / 3;
+      const my = (cy + y1 + y2) / 3;
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x1, y1);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(mx, my);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(mx, my);
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(mx, my);
+    }
+    ctx.stroke();
+
+    // Fine ochre center dot
+    ctx.fillStyle = '#B08D3E';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  for (let row = -1; row <= Math.ceil(size / dy) + 1; row++) {
+    for (let col = -1; col <= Math.ceil(size / dx) + 1; col++) {
+      const cx = col * dx + (row % 2 === 0 ? 0 : dx / 2);
+      const cy = row * dy;
+      const isIndigo = (row + col) % 3 === 0;
+      const accent = isIndigo ? 'rgba(59, 77, 122, 0.52)' : 'rgba(192, 103, 60, 0.56)';
+      const fill = isIndigo ? 'rgba(59, 77, 122, 0.085)' : 'rgba(192, 103, 60, 0.11)';
+      drawStar(cx, cy, accent, fill);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
 }
 
 export default function TableToCraneHero() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [paper, setPaper] = useState<PaperId>('persimmon');
+
+  const materialsRef = useRef<{
+    frontPaperMat: THREE.MeshStandardMaterial;
+    mMat: THREE.LineBasicMaterial;
+    vMat: THREE.LineBasicMaterial;
+    paperTextures: Record<PaperId, THREE.CanvasTexture>;
+  } | null>(null);
 
   const stateRef = useRef({
     t: 0,
     targetT: 1,
-    playing: true,
+    playing: false,
+    reducedMotion: false,
     pointerX: 0,
     pointerY: 0,
     smoothPointerX: 0,
     smoothPointerY: 0,
-    reducedMotion: false,
-    manualOverride: false,
   });
+
+  // Instant paper swatch swap without resetting the fold!
+  useEffect(() => {
+    const mats = materialsRef.current;
+    if (!mats) return;
+    const preset = PAPERS.find((p) => p.id === paper) ?? PAPERS[0];
+    mats.frontPaperMat.map = mats.paperTextures[paper];
+    mats.frontPaperMat.needsUpdate = true;
+    mats.mMat.color.set(preset.mountain);
+    mats.vMat.color.set(preset.valley);
+  }, [paper]);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
     const params = new URLSearchParams(window.location.search);
-    const tParam = params.get('t');
+    const paramPaper = params.get('paper') as PaperId | null;
+    if (paramPaper && PAPERS.some((p) => p.id === paramPaper)) {
+      setPaper(paramPaper);
+    }
+
+    const paramT = params.get('t');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     stateRef.current.reducedMotion = reducedMotion;
 
-    if (tParam !== null && !Number.isNaN(parseFloat(tParam))) {
-      const clamped = clamp01(parseFloat(tParam));
+    if (paramT !== null && !Number.isNaN(Number(paramT))) {
+      const clamped = clamp01(Number(paramT));
       stateRef.current.t = clamped;
       stateRef.current.targetT = clamped;
       stateRef.current.playing = false;
-      stateRef.current.manualOverride = true;
       setProgress(clamped);
       setIsPlaying(false);
     } else if (reducedMotion) {
-      stateRef.current.t = 0;
-      stateRef.current.targetT = 0;
+      // Respect reduced motion: rest cleanly on the sculptural folded crane
+      stateRef.current.t = 0.62;
+      stateRef.current.targetT = 0.62;
       stateRef.current.playing = false;
-      setProgress(0);
+      setProgress(0.62);
       setIsPlaying(false);
     } else {
       stateRef.current.t = 0;
@@ -300,37 +479,34 @@ export default function TableToCraneHero() {
       setIsPlaying(true);
     }
 
-    // 1. Precompute OrigamiSimulator's exact single-sheet crane trajectory (72 solved frames)
-    const solver = new OrigamiSolver(CRANE_NODES, CRANE_FACES, CRANE_EDGES, CRANE_CREASES);
-    const solvedFrames = solver.precomputeTrajectory(72, 0.96, 55);
-    const nodeCount = CRANE_NODES.length;
+    // 1. Pre-baked exact OrigamiSimulator single-sheet frames (0ms startup!)
+    const solvedFrames = CRANE_SOLVED_FRAMES;
+    const nodeCount = CRANE_NODE_COUNT;
     const faceCount = CRANE_FACES.length;
-
-    // Identify outer wingtip nodes in the folded crane (highest |x| or |z| along wing span)
-    // so during Act 4 (Take Flight) the single unbroken mesh gently flaps its wings!
     const finalFrame = solvedFrames[solvedFrames.length - 1];
+
+    // Compute pure wing-flap weights along the wing axis perpendicular to Head(-0.62,-0.78) -> Tail(+0.62,+0.78)
+    // Wing axis unit vector ≈ (+0.78, -0.62) in model XZ space
     const wingWeight = new Float32Array(nodeCount);
-    // In OrigamiSimulator's traditionalCrane.svg, the two wings extend along one diagonal (+x,-z) & (-x,+z)
-    // while neck & tail extend along the perpendicular diagonal (+x,+z) & (-x,-z).
-    // Let's measure each node's wing-axis projection in the solved crane:
     for (let i = 0; i < nodeCount; i++) {
-      const fx = finalFrame[i * 3];
-      const fz = finalFrame[i * 3 + 2];
-      // Wing axis is roughly (fx - fz) / sqrt(2)
-      const wingDist = Math.abs(fx - fz) * Math.SQRT1_2;
-      if (wingDist > 0.22) {
-        wingWeight[i] = clamp01((wingDist - 0.22) / 0.72);
+      const x = finalFrame[i * 3];
+      const z = finalFrame[i * 3 + 2];
+      const wingProj = Math.abs(x * 0.78 - z * 0.62);
+      const bodyProj = Math.abs(x * 0.62 + z * 0.78);
+      // Only nodes extending along the two spread wings (not neck/beak/tail)
+      if (wingProj > 0.24 && wingProj > bodyProj * 0.9) {
+        wingWeight[i] = clamp01((wingProj - 0.24) / 0.72);
       }
     }
 
-    // 2. Three.js Full-Viewport Scene
-    const scene = new THREE.Scene();
+    // 2. Three.js Full-Viewport Cinematic Scene
     const width = container.clientWidth || window.innerWidth;
     const height = container.clientHeight || window.innerHeight;
 
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 60);
-    camera.position.set(0, 0.06, 5.15);
-    camera.lookAt(0, 0, 0);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+    camera.position.set(0, 0.06, 5.25);
+    camera.lookAt(0, 0.04, 0);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
@@ -341,35 +517,36 @@ export default function TableToCraneHero() {
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    container.innerHTML = '';
+    renderer.toneMappingExposure = 1.04;
     container.appendChild(renderer.domElement);
 
-    // Warm Japandi studio lighting
-    const ambient = new THREE.AmbientLight('#FFFDF9', 1.45);
-    scene.add(ambient);
+    // Crisp architectural OrigamiSimulator-inspired lighting so every folded facet pops
+    scene.add(new THREE.AmbientLight('#FFF9F0', 0.92));
 
-    const keyLight = new THREE.DirectionalLight('#FFF6EA', 1.55);
-    keyLight.position.set(3.0, 4.2, 4.5);
+    const keyLight = new THREE.DirectionalLight('#FFF6EA', 1.48);
+    keyLight.position.set(4.2, 6.0, 5.2);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight('#FFEFE0', 1.05);
-    fillLight.position.set(-3.8, 2.4, 3.2);
+    const fillLight = new THREE.DirectionalLight('#DCE6F5', 0.64);
+    fillLight.position.set(-5.0, 2.2, 3.4);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight('#F4CAA8', 0.85);
-    rimLight.position.set(0.4, 2.6, -4.0);
+    const rimLight = new THREE.DirectionalLight('#F7D7BC', 0.56);
+    rimLight.position.set(1.2, 4.5, -5.2);
     scene.add(rimLight);
 
-    // 3. Single unbroken BufferGeometry (104 faces x 3 vertices = 312 vertices, flat-shaded)
-    const positions = new Float32Array(faceCount * 9);
-    const uvs = new Float32Array(faceCount * 6);
+    // 3. Single continuous unbroken sheet BufferGeometry (104 triangles, exact [0,1] UVs)
+    const positions = new Float32Array(faceCount * 3 * 3);
+    const uvs = new Float32Array(faceCount * 3 * 2);
+
     for (let i = 0; i < faceCount; i++) {
       const [a, b, c] = CRANE_FACES[i];
       const tri = [a, b, c];
       for (let j = 0; j < 3; j++) {
-        uvs[(i * 3 + j) * 2] = CRANE_UVS[tri[j]][0];
-        uvs[(i * 3 + j) * 2 + 1] = CRANE_UVS[tri[j]][1];
+        const uv = CRANE_UVS[tri[j]];
+        const uvIdx = (i * 3 + j) * 2;
+        uvs[uvIdx] = uv[0];
+        uvs[uvIdx + 1] = uv[1];
       }
     }
 
@@ -377,19 +554,26 @@ export default function TableToCraneHero() {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 
-    const tableTex = createNotionTableTexture();
-    const frontPaperTex = createWashiPaperTexture('#E39A72', '#CF764B', '#C0623A');
-    const backPaperTex = createWashiPaperTexture('#C87145', '#B55B34', '#9A4624');
+    // Textures: crisp front Notion table + subtle underside Notion table imprint + 4 paper presets
+    const frontTableTex = createNotionTableTexture(false);
+    const undersideTableTex = createNotionTableTexture(true);
+    const paperTextures: Record<PaperId, THREE.CanvasTexture> = {
+      persimmon: createSolidWashiTexture('#C0673C', '#D67F54', 0.08),
+      indigo: createSolidWashiTexture('#3B4D7A', '#4D6296', 0.07),
+      moss: createSolidWashiTexture('#5E714C', '#73875F', 0.08),
+      asanoha: createAsanohaWashiTexture(),
+    };
 
-    // Layer 1 (FrontSide): Crisp Notion Data Table (fades out during Act 2 dissolve)
+    const initialPaper: PaperId =
+      paramPaper && PAPERS.some((p) => p.id === paramPaper) ? paramPaper : 'persimmon';
+    const initialPreset = PAPERS.find((p) => p.id === initialPaper) ?? PAPERS[0];
+
+    // Layer 1 (FrontSide): Crisp 2D Notion table that dissolves swiftly into the selected paper
     const tableMat = new THREE.MeshStandardMaterial({
-      map: tableTex,
-      color: new THREE.Color('#FFFFFF'),
-      toneMapped: false,
-      roughness: 0.92,
+      map: frontTableTex,
+      roughness: 0.72,
       metalness: 0.0,
       side: THREE.FrontSide,
-      flatShading: true,
       transparent: true,
       opacity: 1,
       polygonOffset: true,
@@ -397,10 +581,10 @@ export default function TableToCraneHero() {
       polygonOffsetUnits: -1,
     });
 
-    // Layer 2 (FrontSide): Warm Persimmon Terracotta washi paper (dissolves in during Act 2)
+    // Layer 2 (FrontSide): Selected outer crane paper (Persimmon / Indigo / Moss / Asanoha Washi)
     const frontPaperMat = new THREE.MeshStandardMaterial({
-      map: frontPaperTex,
-      roughness: 0.74,
+      map: paperTextures[initialPaper],
+      roughness: 0.64,
       metalness: 0.02,
       side: THREE.FrontSide,
       flatShading: true,
@@ -411,11 +595,11 @@ export default function TableToCraneHero() {
       polygonOffsetUnits: 1,
     });
 
-    // Layer 3 (BackSide): Slightly deeper warm terracotta reverse paper for rich origami contrast
+    // Layer 3 (BackSide): Subtle, muted Notion table imprint on warm washi underside!
     const backPaperMat = new THREE.MeshStandardMaterial({
-      map: backPaperTex,
-      roughness: 0.76,
-      metalness: 0.02,
+      map: undersideTableTex,
+      roughness: 0.78,
+      metalness: 0.0,
       side: THREE.BackSide,
       flatShading: true,
       transparent: true,
@@ -433,31 +617,22 @@ export default function TableToCraneHero() {
     const tableFrontMesh = new THREE.Mesh(geometry, tableMat);
     craneGroup.add(paperFrontMesh, paperBackMesh, tableFrontMesh);
 
-    // 4. Real traditional crane crease lines overlay (mountain & valley fold creases only)
-    const mountainCreases: [number, number][] = [];
-    const valleyCreases: [number, number][] = [];
-    for (const [e0, e1, , , , , targetTheta, type] of CRANE_CREASES) {
-      if (type === 1 && Math.abs(targetTheta) > 0.01) {
-        if (targetTheta > 0) mountainCreases.push([e0, e1]);
-        else valleyCreases.push([e0, e1]);
-      }
-    }
-
-    const mPos = new Float32Array(mountainCreases.length * 6);
+    // 4. Real traditional crane crease lines overlay (64 mountain + 47 valley)
+    const mPos = new Float32Array(CRANE_MOUNTAIN_EDGES.length * 6);
     const mGeo = new THREE.BufferGeometry();
     mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3));
     const mMat = new THREE.LineBasicMaterial({
-      color: '#6E2E17',
+      color: initialPreset.mountain,
       transparent: true,
       opacity: 0,
     });
     const mountainLines = new THREE.LineSegments(mGeo, mMat);
 
-    const vPos = new Float32Array(valleyCreases.length * 6);
+    const vPos = new Float32Array(CRANE_VALLEY_EDGES.length * 6);
     const vGeo = new THREE.BufferGeometry();
     vGeo.setAttribute('position', new THREE.BufferAttribute(vPos, 3));
     const vMat = new THREE.LineBasicMaterial({
-      color: '#F5D6BE',
+      color: initialPreset.valley,
       transparent: true,
       opacity: 0,
     });
@@ -465,14 +640,16 @@ export default function TableToCraneHero() {
 
     craneGroup.add(mountainLines, valleyLines);
 
+    materialsRef.current = { frontPaperMat, mMat, vMat, paperTextures };
+
     // Grounded soft shadow oval (fades away as the crane lifts off into flight!)
     const shadowCanvas = document.createElement('canvas');
     shadowCanvas.width = 256;
     shadowCanvas.height = 256;
     const sctx = shadowCanvas.getContext('2d')!;
     const sgrad = sctx.createRadialGradient(128, 128, 10, 128, 128, 120);
-    sgrad.addColorStop(0, 'rgba(28, 27, 25, 0.12)');
-    sgrad.addColorStop(0.6, 'rgba(28, 27, 25, 0.04)');
+    sgrad.addColorStop(0, 'rgba(28, 27, 25, 0.14)');
+    sgrad.addColorStop(0.55, 'rgba(28, 27, 25, 0.045)');
     sgrad.addColorStop(1, 'rgba(28, 27, 25, 0)');
     sctx.fillStyle = sgrad;
     sctx.fillRect(0, 0, 256, 256);
@@ -483,27 +660,36 @@ export default function TableToCraneHero() {
       depthWrite: false,
       opacity: 0.55,
     });
-    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.1), shadowMat);
+    const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.0), shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.set(0.15, -1.24, 0);
+    shadowPlane.position.set(0.1, -1.16, 0);
     scene.add(shadowPlane);
 
-    // Scratch buffer for interpolated node positions
     const currentNodes = new Float32Array(nodeCount * 3);
 
     function updateScene(t: number) {
-      // Act 1 (0.00 -> 0.14): Flat Data Table
-      // Act 2 (0.14 -> 0.30): Dissolve table -> Persimmon paper + draw crease lines
-      // Act 3 (0.30 -> 0.80): Single-sheet OrigamiSimulator fold (0% -> 96%)
-      // Act 4 (0.80 -> 1.00): Bank, flap wings, and glide gracefully up-right out of frame
+      // ======================================================================
+      // 4-Act Confident Cinematic Choreography (~6.0s total)
+      //   0.00 -> 0.14 (~0.85s): Fast decisive Notion table -> paper + creases
+      //   0.14 -> 0.56 (~2.50s): Crisp single-sheet OrigamiSimulator fold (0 -> 100%)
+      //   0.56 -> 0.72 (~1.00s): HERO PAUSE — poised sculptural crane center-stage!
+      //   0.72 -> 0.81 (~0.55s): Decisive banked turn onto upper-right flight heading
+      //   0.81 -> 1.00 (~1.15s): Wing-beats + accelerating glide up-right out of frame
+      // ======================================================================
+      const dissolve = rangeT(t, 0.03, 0.13);
+      const creaseDraw = rangeT(t, 0.05, 0.14);
+      const foldRaw = clamp01((t - 0.14) / (0.56 - 0.14));
+      const foldProgress = easeInOutCubic(foldRaw);
 
-      const dissolve = rangeT(t, 0.14, 0.28);
-      const creaseDraw = rangeT(t, 0.16, 0.29);
-      const foldProgress = rangeT(t, 0.3, 0.8);
-      const flight = rangeT(t, 0.8, 1.0);
-      const exitFade = 1 - rangeT(t, 0.93, 1.0);
+      const pauseBreath = t >= 0.56 && t < 0.74
+        ? Math.sin(((t - 0.56) / 0.18) * Math.PI) * 0.025
+        : 0;
 
-      // 1. Interpolate solved single-sheet node positions
+      const turn = rangeT(t, 0.72, 0.82);
+      const fly = rangeT(t, 0.80, 1.0);
+      const exitFade = 1 - rangeT(t, 0.94, 1.0);
+
+      // 1. Interpolate exact OrigamiSimulator-solved single-sheet vertices
       const fIdx = foldProgress * (solvedFrames.length - 1);
       const f0 = Math.floor(fIdx);
       const f1 = Math.min(solvedFrames.length - 1, f0 + 1);
@@ -511,13 +697,16 @@ export default function TableToCraneHero() {
       const a0 = solvedFrames[f0];
       const a1 = solvedFrames[f1];
 
-      // Gentle rhythmic wing flap during Act 4 (Take Flight) on the single unbroken sheet!
-      const flapAmp = flight > 0 ? Math.sin(flight * Math.PI * 5.0) * 0.18 * smoothstep(flight * 4) : 0;
+      // Graceful 2.5 wing-beats during fly-away on the single unbroken mesh
+      const flapAmp = fly > 0
+        ? Math.sin(fly * Math.PI * 5.0) * 0.24 * smoothstep(fly * 3.5)
+        : 0;
 
       for (let i = 0; i < nodeCount; i++) {
         const i3 = i * 3;
         currentNodes[i3] = a0[i3] + (a1[i3] - a0[i3]) * frac;
-        currentNodes[i3 + 1] = a0[i3 + 1] + (a1[i3 + 1] - a0[i3 + 1]) * frac + wingWeight[i] * flapAmp;
+        currentNodes[i3 + 1] =
+          a0[i3 + 1] + (a1[i3 + 1] - a0[i3 + 1]) * frac + wingWeight[i] * flapAmp;
         currentNodes[i3 + 2] = a0[i3 + 2] + (a1[i3 + 2] - a0[i3 + 2]) * frac;
       }
 
@@ -538,88 +727,92 @@ export default function TableToCraneHero() {
       posAttr.needsUpdate = true;
       geometry.computeVertexNormals();
 
-      // Update crease line overlays
+      // Update mountain & valley crease overlays
       const mArr = (mGeo.getAttribute('position') as THREE.BufferAttribute).array as Float32Array;
-      for (let i = 0; i < mountainCreases.length; i++) {
-        const [u, v] = mountainCreases[i];
+      for (let i = 0; i < CRANE_MOUNTAIN_EDGES.length; i++) {
+        const [u, v] = CRANE_MOUNTAIN_EDGES[i];
         mArr[i * 6] = currentNodes[u * 3];
-        mArr[i * 6 + 1] = currentNodes[u * 3 + 1] + 0.003;
+        mArr[i * 6 + 1] = currentNodes[u * 3 + 1] + 0.0025;
         mArr[i * 6 + 2] = currentNodes[u * 3 + 2];
         mArr[i * 6 + 3] = currentNodes[v * 3];
-        mArr[i * 6 + 4] = currentNodes[v * 3 + 1] + 0.003;
+        mArr[i * 6 + 4] = currentNodes[v * 3 + 1] + 0.0025;
         mArr[i * 6 + 5] = currentNodes[v * 3 + 2];
       }
       mGeo.getAttribute('position').needsUpdate = true;
 
       const vArr = (vGeo.getAttribute('position') as THREE.BufferAttribute).array as Float32Array;
-      for (let i = 0; i < valleyCreases.length; i++) {
-        const [u, v] = valleyCreases[i];
+      for (let i = 0; i < CRANE_VALLEY_EDGES.length; i++) {
+        const [u, v] = CRANE_VALLEY_EDGES[i];
         vArr[i * 6] = currentNodes[u * 3];
-        vArr[i * 6 + 1] = currentNodes[u * 3 + 1] + 0.003;
+        vArr[i * 6 + 1] = currentNodes[u * 3 + 1] + 0.0025;
         vArr[i * 6 + 2] = currentNodes[u * 3 + 2];
         vArr[i * 6 + 3] = currentNodes[v * 3];
-        vArr[i * 6 + 4] = currentNodes[v * 3 + 1] + 0.003;
+        vArr[i * 6 + 4] = currentNodes[v * 3 + 1] + 0.0025;
         vArr[i * 6 + 5] = currentNodes[v * 3 + 2];
       }
       vGeo.getAttribute('position').needsUpdate = true;
 
-      // 2. Materials: Table -> Persimmon dissolve + Crease lines + Exit fade
+      // 2. Materials: swift table dissolve + crisp crease lines + exit fade
       tableMat.opacity = (1 - dissolve) * exitFade;
       tableFrontMesh.visible = tableMat.opacity > 0.01;
       frontPaperMat.opacity = exitFade;
       backPaperMat.opacity = exitFade;
 
-      // Crease lines appear sharply during Act 2, then soften subtly as 3D paper shading takes over
-      const creaseStrength = creaseDraw * lerp(1.0, 0.34, foldProgress) * exitFade;
-      mMat.opacity = creaseStrength * 0.62;
-      vMat.opacity = creaseStrength * 0.72;
+      const creaseStrength = creaseDraw * lerp(1.0, 0.28, foldProgress) * exitFade;
+      mMat.opacity = creaseStrength * 0.58;
+      vMat.opacity = creaseStrength * 0.65;
 
-      // 3. Cinematic framing, orientation & flight arc across the full viewport!
-      // At t = 0: XZ mesh rotated +PI/2 around X stands upright facing +Z (crisp flat Notion table!)
-      // During Act 2 -> Act 3: tilts gently into 3/4 origami viewing angle so you see the sheet fold
-      //   in 3D just like OrigamiSimulator's crane.gif!
-      // At t = 0.80 (fully folded): crane is centered, side-3/4 profile facing right, wings spread!
-      // During Act 4 (0.80 -> 1.00): banks gracefully and glides upward & right out of the viewport!
-      const tiltToTable3D = rangeT(t, 0.18, 0.34);
-      const orbitToCrane = rangeT(t, 0.34, 0.8);
+      // 3. Dramatic 3/4 Crane Orientation -> Hero Pause -> Decisive Banked Turn -> Fly Away!
+      // Model space at 100% fold:
+      //   Beak points along (-0.62, 0, -0.78); Tail along (+0.62, 0, +0.78); Back/Neck/Tail rise in +Y!
+      //   So rotY = +1.72 rad places the crane in an iconic 3/4 hero profile (beak & raised neck
+      //   facing right-and-slightly-toward-viewer, tail raised on left, wings spread wide!).
+      //   Then during Turn (0.72 -> 0.82), rotY pivots decisively to +2.42 rad (aimed straight
+      //   toward the upper-right horizon!) while banking rotZ = +0.26, rotX = +0.18!
+      const tiltStage = rangeT(t, 0.08, 0.22);
+      const orbitStage = rangeT(t, 0.16, 0.56);
 
-      // Base rotation:
-      //   t=0.00: rotX = +PI/2 (flat upright facing camera), rotY = 0, rotZ = 0
-      //   t=0.28: rotX = +1.08 (gentle tilted table showing crease lines in perspective), rotY = -0.18
-      //   t=0.80: rotX = +0.34 (classic crane 3/4 profile), rotY = -0.82 (facing right!), rotZ = 0.04
-      //   t=1.00: banks slightly into climb (rotZ = +0.26, rotX = +0.22, rotY = -0.68)
-      const rotX =
-        lerp(Math.PI / 2, 1.08, tiltToTable3D) * (1 - orbitToCrane) +
-        lerp(0.28, 0.16, flight) * orbitToCrane;
-      const rotY =
-        lerp(0, -0.26, tiltToTable3D) * (1 - orbitToCrane) +
-        lerp(-2.48, -2.34, flight) * orbitToCrane;
-      const rotZ = lerp(0, 0.04, orbitToCrane) + flight * 0.22;
+      const baseRotX =
+        lerp(Math.PI / 2, 1.12, tiltStage) * (1 - orbitStage) +
+        lerp(0.32, 0.16, turn) * orbitStage;
+
+      const baseRotY =
+        lerp(0, 0.35, tiltStage) * (1 - orbitStage) +
+        lerp(1.72, -0.58, turn) * orbitStage -
+        fly * 0.12;
+
+      const baseRotZ = lerp(0, 0.03, orbitStage) + turn * 0.24 + fly * 0.08;
 
       craneGroup.rotation.order = 'YXZ';
-      craneGroup.rotation.x = rotX + stateRef.current.smoothPointerY * 0.16;
-      craneGroup.rotation.y = rotY + stateRef.current.smoothPointerX * 0.26;
-      craneGroup.rotation.z = rotZ;
+      craneGroup.rotation.x = baseRotX + stateRef.current.smoothPointerY * 0.15;
+      craneGroup.rotation.y = baseRotY + stateRef.current.smoothPointerX * 0.24;
+      craneGroup.rotation.z = baseRotZ;
 
-      // Scale smoothly so both the flat sheet and the sculptural folded crane command the full screen
-      const scaleVal = lerp(0.96, 1.56, foldProgress) * lerp(1.0, 0.84, flight);
+      // Commanding full-screen scale
+      const scaleVal = lerp(0.95, 1.62, foldProgress) * lerp(1.0, 0.82, fly);
       craneGroup.scale.setScalar(scaleVal);
 
-      // Position: centered cleanly above the bottom dock, then sweeping up-right in Act 4!
-      const baseX = lerp(0.16, 0.08, foldProgress);
-      const baseY = lerp(0.18, 0.12, foldProgress);
-      const flightCurve = flight * flight; // graceful accelerating glide!
-      const flyX = flightCurve * 3.8;
-      const flyY = flight * 0.45 + flightCurve * 1.65 + (flight > 0 ? Math.sin(flight * Math.PI * 5.0) * 0.04 : 0);
-      const flyZ = -flightCurve * 1.2;
+      // Position: centered cleanly above bottom dock during fold & hero pause,
+      // then accelerating smoothly up-right across the entire 100vw viewport!
+      const baseX = lerp(0.14, 0.06, foldProgress);
+      const baseY = lerp(0.18, 0.08, foldProgress) + pauseBreath;
+
+      const flyAccel = fly * fly;
+      const flyX = turn * 0.16 + fly * 0.55 + flyAccel * 3.9;
+      const flyY =
+        turn * 0.08 +
+        fly * 0.45 +
+        flyAccel * 1.75 +
+        (fly > 0 ? Math.sin(fly * Math.PI * 5.0) * 0.045 : 0);
+      const flyZ = -flyAccel * 1.1;
 
       craneGroup.position.set(baseX + flyX, baseY + flyY, flyZ);
 
-      // Grounded shadow fades away as the crane lifts off
-      shadowMat.opacity = lerp(0.55, 0.72, foldProgress) * (1 - smoothstep(flight * 2.4));
-      const sScale = lerp(1.0, 0.78, foldProgress) * (1 + flight * 0.4);
+      // Grounded shadow fades out cleanly as the crane turns & lifts off
+      shadowMat.opacity = lerp(0.52, 0.72, foldProgress) * (1 - smoothstep(turn * 0.6 + fly * 2.2));
+      const sScale = lerp(1.0, 0.82, foldProgress) * (1 + fly * 0.4);
       shadowPlane.scale.set(sScale, sScale, 1);
-      shadowPlane.position.x = baseX + flyX * 0.35;
+      shadowPlane.position.x = baseX + flyX * 0.3;
     }
 
     const handleResize = () => {
@@ -649,7 +842,7 @@ export default function TableToCraneHero() {
 
     let rafId = 0;
     let lastTime = performance.now();
-    let startDelay = stateRef.current.playing ? 0.5 : 0;
+    let startDelay = stateRef.current.playing ? 0.3 : 0;
     let uiSyncAccum = 0;
 
     updateScene(stateRef.current.t);
@@ -661,15 +854,15 @@ export default function TableToCraneHero() {
       lastTime = now;
 
       const s = stateRef.current;
-      s.smoothPointerX += (s.pointerX - s.smoothPointerX) * Math.min(1, dt * 5.5);
-      s.smoothPointerY += (s.pointerY - s.smoothPointerY) * Math.min(1, dt * 5.5);
+      s.smoothPointerX += (s.pointerX - s.smoothPointerX) * Math.min(1, dt * 6.0);
+      s.smoothPointerY += (s.pointerY - s.smoothPointerY) * Math.min(1, dt * 6.0);
 
       if (s.playing) {
         if (startDelay > 0) {
           startDelay = Math.max(0, startDelay - dt);
         } else {
-          // ~10.5 seconds for the full 4-act cinematic sequence
-          const speed = 0.095;
+          // Confident ~6.0s total arc (0 -> 1)
+          const speed = 1 / 6.0;
           const delta = s.targetT - s.t;
           if (Math.abs(delta) <= speed * dt) {
             s.t = s.targetT;
@@ -679,7 +872,7 @@ export default function TableToCraneHero() {
           } else {
             s.t += Math.sign(delta) * speed * dt;
             uiSyncAccum += dt;
-            if (uiSyncAccum >= 0.035) {
+            if (uiSyncAccum >= 0.03) {
               uiSyncAccum = 0;
               setProgress(s.t);
             }
@@ -698,6 +891,7 @@ export default function TableToCraneHero() {
       resizeObserver.disconnect();
       container.removeEventListener('pointermove', onPointerMove);
       container.removeEventListener('pointerleave', onPointerLeave);
+      materialsRef.current = null;
       geometry.dispose();
       mGeo.dispose();
       vGeo.dispose();
@@ -706,9 +900,9 @@ export default function TableToCraneHero() {
       backPaperMat.dispose();
       mMat.dispose();
       vMat.dispose();
-      tableTex.dispose();
-      frontPaperTex.dispose();
-      backPaperTex.dispose();
+      frontTableTex.dispose();
+      undersideTableTex.dispose();
+      Object.values(paperTextures).forEach((tx) => tx.dispose());
       shadowTex.dispose();
       shadowMat.dispose();
       renderer.dispose();
@@ -717,9 +911,7 @@ export default function TableToCraneHero() {
 
   const handlePrimaryAction = () => {
     const s = stateRef.current;
-    s.manualOverride = false;
     if (s.t >= 0.95) {
-      // Replay from 0 -> 1
       s.t = 0;
       s.targetT = 1;
       setProgress(0);
@@ -732,7 +924,7 @@ export default function TableToCraneHero() {
       }
       return;
     }
-    const shouldFold = s.t < 0.5;
+    const shouldFold = s.t < 0.56;
     s.targetT = shouldFold ? 1 : 0;
     if (s.reducedMotion) {
       s.t = s.targetT;
@@ -757,7 +949,6 @@ export default function TableToCraneHero() {
 
   const handleJumpStage = (target: number) => {
     const s = stateRef.current;
-    s.manualOverride = false;
     s.targetT = target;
     if (s.reducedMotion) {
       s.t = target;
@@ -776,7 +967,7 @@ export default function TableToCraneHero() {
   const buttonLabel =
     progress >= 0.95
       ? 'Replay'
-      : progress < 0.5
+      : progress < 0.56
         ? isPlaying
           ? 'Folding…'
           : 'Fold'
@@ -793,6 +984,28 @@ export default function TableToCraneHero() {
         aria-label={`Full-screen single-sheet origami crane animation: ${activeStage.label} (${pct}%)`}
       />
 
+      {/* Always-visible 4-swatch Paper Selector pinned top-right */}
+      <div className="paper-picker" role="group" aria-label="Origami paper finish">
+        <span className="paper-picker__label">Paper</span>
+        <div className="paper-picker__swatches">
+          {PAPERS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`paper-swatch ${paper === p.id ? 'is-active' : ''}`}
+              onClick={() => setPaper(p.id)}
+              aria-pressed={paper === p.id}
+              title={p.label}
+              aria-label={`${p.label} paper`}
+            >
+              <span className="paper-swatch__dot" style={{ background: p.swatch }} />
+              <span className="paper-swatch__name">{p.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Always-visible translucent floating control dock */}
       <div className="control-dock">
         <div className="control-dock__top">
           <button
