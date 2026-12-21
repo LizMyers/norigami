@@ -9,7 +9,7 @@ import {
   CRANE_VALLEY_EDGES,
 } from '../data/craneSolvedFrames';
 
-type PaperId = 'persimmon' | 'indigo' | 'moss' | 'asanoha';
+type PaperId = 'persimmon' | 'indigo' | 'moss' | 'sakura';
 
 interface PaperPreset {
   id: PaperId;
@@ -20,6 +20,8 @@ interface PaperPreset {
   accent: string;
   accentHover: string;
   accentTint: string;
+  undersideBg: string;
+  undersideInk: string;
 }
 
 const PAPER_STORAGE_KEY = 'norigami-hero-paper';
@@ -34,6 +36,8 @@ const PAPERS: readonly PaperPreset[] = [
     accent: '#C0673C',
     accentHover: '#A14D29',
     accentTint: '#FBF1EB',
+    undersideBg: '#F2D8CA',
+    undersideInk: '#8A4021',
   },
   {
     id: 'indigo',
@@ -44,6 +48,8 @@ const PAPERS: readonly PaperPreset[] = [
     accent: '#3B4D7A',
     accentHover: '#2A385C',
     accentTint: '#EEF2F7',
+    undersideBg: '#DCE4EE',
+    undersideInk: '#293961',
   },
   {
     id: 'moss',
@@ -54,16 +60,20 @@ const PAPERS: readonly PaperPreset[] = [
     accent: '#5E714C',
     accentHover: '#465637',
     accentTint: '#F0F4EC',
+    undersideBg: '#DDE6DA',
+    undersideInk: '#3D4E31',
   },
   {
-    id: 'asanoha',
-    label: 'Asanoha',
-    swatch: 'conic-gradient(from 30deg, #F6EFE3 0 90deg, #C0673C 90deg 180deg, #3B4D7A 180deg 270deg, #B08D3E 270deg 360deg)',
-    mountain: '#9E7B64',
-    valley: '#F2EAE0',
-    accent: '#B5522E',
-    accentHover: '#923F21',
-    accentTint: '#FAF0EA',
+    id: 'sakura',
+    label: 'Sakura',
+    swatch: 'radial-gradient(circle at 38% 36%, #FCEAE8 0 24%, #B8342A 26% 100%)',
+    mountain: '#8F231C',
+    valley: '#FAD7D3',
+    accent: '#B8342A',
+    accentHover: '#92251D',
+    accentTint: '#FCECEB',
+    undersideBg: '#F6DFDC',
+    undersideInk: '#8C2820',
   },
 ] as const;
 
@@ -140,14 +150,18 @@ function roundRect(
 // ============================================================================
 // High-DPI Unmistakable Notion Database Table CanvasTexture (1280x1280)
 // ============================================================================
-function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture {
+function createNotionTableTexture(
+  underside?: { bg: string; ink: string }
+): THREE.CanvasTexture {
+  const subtleUnderside = Boolean(underside);
+  const toneInk = underside?.ink ?? '#37352F';
   const size = 1280;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = subtleUnderside ? '#F5F0E6' : '#FFFFFF';
+  ctx.fillStyle = underside ? underside.bg : '#FFFFFF';
   ctx.fillRect(0, 0, size, size);
 
   if (subtleUnderside) {
@@ -156,7 +170,7 @@ function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture 
       const fy = (((i * 6271) % 1000) / 1000) * size;
       const len = 10 + ((i * 3571) % 24);
       const ang = ((i * 1997) % 628) / 100;
-      ctx.strokeStyle = i % 2 === 0 ? 'rgba(130, 114, 96, 0.055)' : 'rgba(255, 255, 255, 0.25)';
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.35)' : `${toneInk}14`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(fx, fy);
@@ -167,7 +181,7 @@ function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture 
 
   ctx.save();
   if (subtleUnderside) {
-    ctx.globalAlpha = 0.28;
+    ctx.globalAlpha = 0.24;
   }
 
   const pad = 48;
@@ -179,7 +193,7 @@ function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture 
   ctx.strokeRect(2.5, 2.5, size - 5, size - 5);
 
   // 1. Notion Page Title Bar (Icon + Bold "Operations Hub")
-  ctx.fillStyle = '#37352F';
+  ctx.fillStyle = subtleUnderside ? toneInk : '#37352F';
   roundRect(ctx, pad, 52, 42, 42, 8);
   ctx.fill();
   ctx.fillStyle = '#FFFFFF';
@@ -187,7 +201,7 @@ function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture 
   ctx.fillRect(pad + 9, 71, 24, 3.5);
   ctx.fillRect(pad + 9, 79, 17, 3.5);
 
-  ctx.fillStyle = '#37352F';
+  ctx.fillStyle = subtleUnderside ? toneInk : '#37352F';
   ctx.font = '700 40px -apple-system, BlinkMacSystemFont, "Segoe UI", "IBM Plex Sans", sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText('Operations Hub', pad + 58, 74);
@@ -253,7 +267,7 @@ function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture 
 
   const headY = tabY + 28;
   const headH = 66;
-  ctx.fillStyle = '#F7F6F3';
+  ctx.fillStyle = subtleUnderside ? `${toneInk}12` : '#F7F6F3';
   ctx.fillRect(pad, headY, innerW, headH);
   ctx.strokeStyle = '#E9E9E7';
   ctx.lineWidth = 2;
@@ -298,7 +312,7 @@ function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture 
     const midY = ry + rowH / 2;
 
     if (rIdx % 2 === 1) {
-      ctx.fillStyle = '#FBFAF8';
+      ctx.fillStyle = subtleUnderside ? `${toneInk}08` : '#FBFAF8';
       ctx.fillRect(pad, ry, innerW, rowH);
     }
 
@@ -315,7 +329,7 @@ function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture 
     roundRect(ctx, colX[0] + 16, midY - 12, 18, 23, 3);
     ctx.stroke();
 
-    ctx.fillStyle = '#37352F';
+    ctx.fillStyle = subtleUnderside ? toneInk : '#37352F';
     ctx.font = '600 25px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
     ctx.fillText(name, colX[0] + 46, midY);
 
@@ -425,29 +439,31 @@ function createSolidWashiTexture(baseHex: string, highlightHex: string, fiberAlp
 }
 
 // ============================================================================
-// High-DPI Procedural Asanoha (Hemp-Leaf) Japanese Washi Chiyogami (1024x1024)
+// High-DPI Traditional Japanese Red Cherry Blossom (Sakura) Chiyogami (1024x1024)
 // ============================================================================
-function createAsanohaWashiTexture(): THREE.CanvasTexture {
+function createSakuraWashiTexture(): THREE.CanvasTexture {
   const size = 1024;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  // Warm cream washi ground
+  // Rich traditional vermilion / crimson chiyogami paper ground
   const bg = ctx.createLinearGradient(0, 0, size, size);
-  bg.addColorStop(0, '#F8F2E7');
-  bg.addColorStop(1, '#EFE5D5');
+  bg.addColorStop(0, '#C73D31');
+  bg.addColorStop(0.55, '#B8342A');
+  bg.addColorStop(1, '#A42B22');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, size, size);
 
-  // Subtle washi fibers
-  for (let i = 0; i < 600; i++) {
-    const x = ((i * 7919) % 1000) / 1000 * size;
-    const y = ((i * 6271) % 1000) / 1000 * size;
-    const len = 10 + ((i * 3571) % 22);
+  // Subtle kozo washi fibers + delicate gold dust flecks
+  for (let i = 0; i < 620; i++) {
+    const x = (((i * 7919) % 1000) / 1000) * size;
+    const y = (((i * 6271) % 1000) / 1000) * size;
+    const len = 9 + ((i * 3571) % 24);
     const angle = ((i * 1997) % 628) / 100;
-    ctx.strokeStyle = i % 2 === 0 ? 'rgba(176, 141, 62, 0.08)' : 'rgba(255, 255, 255, 0.35)';
+    ctx.strokeStyle =
+      i % 3 === 0 ? 'rgba(255, 240, 232, 0.08)' : 'rgba(92, 16, 12, 0.09)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -455,72 +471,156 @@ function createAsanohaWashiTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  // Geometric Asanoha star tiling in Persimmon, Indigo & Ochre-gold
-  const R = 74;
-  const dx = R * Math.sqrt(3);
-  const dy = R * 1.5;
+  // Soft gold-leaf micro-flecks (traditional sunago)
+  for (let i = 0; i < 110; i++) {
+    const gx = (((i * 5381 + 193) % 1000) / 1000) * size;
+    const gy = (((i * 3917 + 419) % 1000) / 1000) * size;
+    const r = 1.1 + ((i * 13) % 18) / 10;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(232, 195, 116, 0.36)' : 'rgba(252, 234, 226, 0.24)';
+    ctx.beginPath();
+    ctx.arc(gx, gy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  const drawStar = (cx: number, cy: number, accentColor: string, altFill: string) => {
-    const verts: [number, number][] = [];
-    for (let k = 0; k < 6; k++) {
-      const a = (Math.PI / 3) * k - Math.PI / 2;
-      verts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+  // Helper: draw one delicate 5-petal sakura blossom with authentic notched tips & golden stamens
+  const drawBlossom = (cx: number, cy: number, radius: number, rot: number, blushTint: string) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+
+    for (let p = 0; p < 5; p++) {
+      ctx.save();
+      ctx.rotate((p * Math.PI * 2) / 5);
+
+      const pGrad = ctx.createRadialGradient(0, -radius * 0.2, 2, 0, -radius * 0.55, radius * 0.9);
+      pGrad.addColorStop(0, '#F3B4AE');
+      pGrad.addColorStop(0.45, blushTint);
+      pGrad.addColorStop(1, '#FFF9F6');
+
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -radius * 0.08);
+      ctx.bezierCurveTo(
+        -radius * 0.44,
+        -radius * 0.38,
+        -radius * 0.46,
+        -radius * 0.92,
+        -radius * 0.10,
+        -radius * 1.0
+      );
+      // Iconic sakura petal notch at tip
+      ctx.lineTo(0, -radius * 0.84);
+      ctx.lineTo(radius * 0.10, -radius * 1.0);
+      ctx.bezierCurveTo(
+        radius * 0.46,
+        -radius * 0.92,
+        radius * 0.44,
+        -radius * 0.38,
+        0,
+        -radius * 0.08
+      );
+      ctx.closePath();
+      ctx.fill();
+
+      // Whisper-fine warm outline for crispness on folded facets
+      ctx.strokeStyle = 'rgba(138, 34, 28, 0.22)';
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.restore();
     }
 
-    // Soft alternating facet fills for tactile Japandi depth
-    for (let k = 0; k < 6; k++) {
-      const [x1, y1] = verts[k];
-      const [x2, y2] = verts[(k + 1) % 6];
-      const mx = (cx + x1 + x2) / 3;
-      const my = (cy + y1 + y2) / 3;
-
-      ctx.fillStyle = k % 2 === 0 ? altFill : 'rgba(255, 252, 246, 0.42)';
+    // Golden stamens & delicate crimson center
+    for (let s = 0; s < 10; s++) {
+      const a = (s * Math.PI * 2) / 10 + 0.18;
+      const sr = radius * (s % 2 === 0 ? 0.34 : 0.26);
+      ctx.strokeStyle = 'rgba(232, 195, 116, 0.85)';
+      ctx.lineWidth = 1.1;
       ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(x1, y1);
-      ctx.lineTo(mx, my);
-      ctx.closePath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(a) * sr, Math.sin(a) * sr);
+      ctx.stroke();
+
+      ctx.fillStyle = '#F2CE7E';
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * sr, Math.sin(a) * sr, 1.9, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Crisp outer hex & inner asanoha spokes
-    ctx.strokeStyle = accentColor;
-    ctx.lineWidth = 1.65;
+    ctx.fillStyle = '#A82A22';
     ctx.beginPath();
-    for (let k = 0; k < 6; k++) {
-      const [x1, y1] = verts[k];
-      const [x2, y2] = verts[(k + 1) % 6];
-      const mx = (cx + x1 + x2) / 3;
-      const my = (cy + y1 + y2) / 3;
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(x1, y1);
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(x2, y2);
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(mx, my);
-      ctx.moveTo(x1, y1);
-      ctx.lineTo(mx, my);
-      ctx.moveTo(x2, y2);
-      ctx.lineTo(mx, my);
-    }
-    ctx.stroke();
-
-    // Fine ochre center dot
-    ctx.fillStyle = '#B08D3E';
-    ctx.beginPath();
-    ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius * 0.09, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.restore();
   };
 
-  for (let row = -1; row <= Math.ceil(size / dy) + 1; row++) {
-    for (let col = -1; col <= Math.ceil(size / dx) + 1; col++) {
-      const cx = col * dx + (row % 2 === 0 ? 0 : dx / 2);
-      const cy = row * dy;
-      const isIndigo = (row + col) % 3 === 0;
-      const accent = isIndigo ? 'rgba(59, 77, 122, 0.52)' : 'rgba(192, 103, 60, 0.56)';
-      const fill = isIndigo ? 'rgba(59, 77, 122, 0.085)' : 'rgba(192, 103, 60, 0.11)';
-      drawStar(cx, cy, accent, fill);
-    }
+  // Helper: draw a drifting single sakura petal
+  const drawPetal = (cx: number, cy: number, len: number, rot: number) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.fillStyle = '#FDEAE6';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-len * 0.42, -len * 0.35, -len * 0.4, -len * 0.9, -len * 0.08, -len);
+    ctx.lineTo(0, -len * 0.84);
+    ctx.lineTo(len * 0.08, -len);
+    ctx.bezierCurveTo(len * 0.4, -len * 0.9, len * 0.42, -len * 0.35, 0, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  // Curated Japandi scatter of blossoms (refined density, balanced across the whole square sheet!)
+  const blossoms: [number, number, number, number, string][] = [
+    [130, 140, 44, 0.2, '#FDECE8'],
+    [225, 95, 28, 1.1, '#FADCD7'],
+    [390, 180, 40, 0.7, '#FFF3F0'],
+    [560, 110, 48, 0.3, '#FDE8E3'],
+    [760, 165, 34, 1.4, '#FADCD7'],
+    [910, 125, 44, 0.5, '#FFF3F0'],
+    [95, 340, 32, 0.9, '#FADCD7'],
+    [270, 315, 50, 0.1, '#FFF3F0'],
+    [480, 355, 36, 1.2, '#FDE8E3'],
+    [685, 310, 46, 0.4, '#FFF3F0'],
+    [875, 360, 34, 1.0, '#FADCD7'],
+    [165, 535, 46, 0.6, '#FDE8E3'],
+    [375, 515, 32, 1.5, '#FFF3F0'],
+    [585, 545, 52, 0.25, '#FDECE8'],
+    [790, 500, 38, 0.85, '#FADCD7'],
+    [945, 575, 42, 0.35, '#FFF3F0'],
+    [110, 735, 38, 1.1, '#FFF3F0'],
+    [295, 705, 46, 0.45, '#FDE8E3'],
+    [495, 755, 34, 0.95, '#FADCD7'],
+    [705, 710, 48, 0.15, '#FFF3F0'],
+    [890, 760, 36, 1.3, '#FDE8E3'],
+    [185, 915, 44, 0.3, '#FDECE8'],
+    [410, 920, 38, 0.8, '#FFF3F0'],
+    [630, 900, 42, 1.2, '#FADCD7'],
+    [845, 935, 46, 0.5, '#FFF3F0'],
+  ];
+
+  for (const [bx, by, br, rot, tint] of blossoms) {
+    drawBlossom(bx, by, br, rot, tint);
+  }
+
+  // Drifting loose petals for airy movement
+  const petals: [number, number, number, number][] = [
+    [310, 145, 22, 0.6],
+    [665, 195, 20, 2.1],
+    [190, 420, 24, 1.2],
+    [575, 425, 19, 2.7],
+    [835, 440, 22, 0.4],
+    [255, 620, 21, 1.9],
+    [475, 635, 23, 0.8],
+    [775, 625, 20, 2.4],
+    [360, 825, 22, 1.4],
+    [600, 820, 19, 0.3],
+    [800, 855, 24, 2.0],
+    [100, 865, 20, 1.1],
+  ];
+  for (const [px, py, plen, prot] of petals) {
+    drawPetal(px, py, plen, prot);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -548,9 +648,11 @@ export default function TableToCraneHero() {
 
   const materialsRef = useRef<{
     frontPaperMat: THREE.MeshStandardMaterial;
+    backPaperMat: THREE.MeshStandardMaterial;
     mMat: THREE.LineBasicMaterial;
     vMat: THREE.LineBasicMaterial;
     paperTextures: Record<PaperId, THREE.CanvasTexture>;
+    undersideTextures: Record<PaperId, THREE.CanvasTexture>;
   } | null>(null);
 
   const stateRef = useRef({
@@ -562,6 +664,8 @@ export default function TableToCraneHero() {
     pointerY: 0,
     smoothPointerX: 0,
     smoothPointerY: 0,
+    steerDirX: 1, // +1 = screen-right (default), -1 = screen-left when user steers left
+    steerPitchY: 0.35, // upward lift bias steered by vertical pointer
   });
 
   // Instant paper swatch swap without resetting the fold!
@@ -571,6 +675,8 @@ export default function TableToCraneHero() {
     const preset = PAPERS.find((p) => p.id === paper) ?? PAPERS[0];
     mats.frontPaperMat.map = mats.paperTextures[paper];
     mats.frontPaperMat.needsUpdate = true;
+    mats.backPaperMat.map = mats.undersideTextures[paper];
+    mats.backPaperMat.needsUpdate = true;
     mats.mMat.color.set(preset.mountain);
     mats.vMat.color.set(preset.valley);
   }, [paper]);
@@ -685,14 +791,19 @@ export default function TableToCraneHero() {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 
-    // Textures: crisp front Notion table + subtle underside Notion table imprint + 4 paper presets
-    const frontTableTex = createNotionTableTexture(false);
-    const undersideTableTex = createNotionTableTexture(true);
+    // Textures: crisp front Notion table + tonal per-swatch underside Notion table imprints + 4 paper presets
+    const frontTableTex = createNotionTableTexture();
     const paperTextures: Record<PaperId, THREE.CanvasTexture> = {
       persimmon: createSolidWashiTexture('#C0673C', '#D67F54', 0.08),
       indigo: createSolidWashiTexture('#3B4D7A', '#4D6296', 0.07),
       moss: createSolidWashiTexture('#5E714C', '#73875F', 0.08),
-      asanoha: createAsanohaWashiTexture(),
+      sakura: createSakuraWashiTexture(),
+    };
+    const undersideTextures: Record<PaperId, THREE.CanvasTexture> = {
+      persimmon: createNotionTableTexture({ bg: '#F2D8CA', ink: '#8A4021' }),
+      indigo: createNotionTableTexture({ bg: '#DCE4EE', ink: '#293961' }),
+      moss: createNotionTableTexture({ bg: '#DDE6DA', ink: '#3D4E31' }),
+      sakura: createNotionTableTexture({ bg: '#F6DFDC', ink: '#8C2820' }),
     };
 
     const initialPaper: PaperId = paperRef.current;
@@ -728,9 +839,9 @@ export default function TableToCraneHero() {
       polygonOffsetUnits: 1,
     });
 
-    // Layer 3 (BackSide): Subtle, muted Notion table imprint on warm washi underside!
+    // Layer 3 (BackSide): Subtle, tonal Notion table imprint in the same color family (zero gray!)
     const backPaperMat = new THREE.MeshStandardMaterial({
-      map: undersideTableTex,
+      map: undersideTextures[initialPaper],
       roughness: 0.78,
       metalness: 0.0,
       side: THREE.BackSide,
@@ -773,7 +884,7 @@ export default function TableToCraneHero() {
 
     craneGroup.add(mountainLines, valleyLines);
 
-    materialsRef.current = { frontPaperMat, mMat, vMat, paperTextures };
+    materialsRef.current = { frontPaperMat, backPaperMat, mMat, vMat, paperTextures, undersideTextures };
 
     // Grounded soft shadow oval (fades away as the crane lifts off into flight!)
     const shadowCanvas = document.createElement('canvas');
@@ -906,22 +1017,40 @@ export default function TableToCraneHero() {
       const tiltStage = rangeT(t, 0.08, 0.22);
       const orbitStage = rangeT(t, 0.16, 0.56);
 
+      // Update cursor-steered takeoff heading during hold & early turn (before full liftoff)
+      const s = stateRef.current;
+      if (t >= 0.50 && t < 0.80) {
+        if (s.smoothPointerX < -0.18) {
+          s.steerDirX = -1;
+        } else if (s.smoothPointerX > 0.12 || Math.abs(s.smoothPointerX) < 0.05) {
+          s.steerDirX = 1;
+        }
+        // Vertical cursor (-1 top .. +1 bottom) steers climb vs level glide
+        s.steerPitchY = clamp01(0.45 - s.smoothPointerY * 0.55);
+      } else if (t < 0.2) {
+        s.steerDirX = 1;
+        s.steerPitchY = 0.45;
+      }
+
+      const dir = s.steerDirX; // +1 = screen-right, -1 = screen-left
+      const targetTurnRotY = dir > 0 ? 3.78 : 1.48; // +3.78 faces beak right, +1.48 faces beak left!
+
       const baseRotX =
         lerp(Math.PI / 2, 1.12, tiltStage) * (1 - orbitStage) +
-        lerp(0.30, 0.20, turn) * orbitStage;
+        lerp(0.30, 0.20 - (s.steerPitchY - 0.45) * 0.18, turn) * orbitStage;
 
-      // Turn head/beak smoothly across the front (+1.72 -> +3.78) so it faces SCREEN-RIGHT (+X)
-      // in an iconic slight 3/4 profile (tilted ~18 deg toward viewer) — never showing its rear!
+      // Turn head/beak smoothly across the front to face the steered flight direction — never tail-first!
       const baseRotY =
         lerp(0, 0.35, tiltStage) * (1 - orbitStage) +
-        lerp(1.72, 3.78, turn) * orbitStage +
-        fly * 0.10;
+        lerp(1.72, targetTurnRotY, turn) * orbitStage +
+        fly * 0.08 * dir;
 
-      const baseRotZ = lerp(0, 0.02, orbitStage) + turn * 0.12 + fly * 0.08;
+      const baseRotZ =
+        lerp(0, 0.02, orbitStage) + (turn * 0.12 + fly * 0.08) * dir;
 
       craneGroup.rotation.order = 'YXZ';
-      craneGroup.rotation.x = baseRotX + stateRef.current.smoothPointerY * 0.15;
-      craneGroup.rotation.y = baseRotY + stateRef.current.smoothPointerX * 0.24;
+      craneGroup.rotation.x = baseRotX + s.smoothPointerY * 0.18;
+      craneGroup.rotation.y = baseRotY + s.smoothPointerX * 0.28;
       craneGroup.rotation.z = baseRotZ;
 
       // Refined Japandi scale (40% smaller for generous architectural breathing room)
@@ -929,16 +1058,17 @@ export default function TableToCraneHero() {
       craneGroup.scale.setScalar(scaleVal);
 
       // Position: centered cleanly above bottom dock during fold & hero pause,
-      // then accelerating smoothly up-right across the entire 100vw viewport!
+      // then accelerating smoothly beak-first in the cursor-steered direction!
       const baseX = lerp(0.14, 0.06, foldProgress);
       const baseY = lerp(0.18, 0.08, foldProgress) + pauseBreath;
 
       const flyAccel = fly * fly;
-      const flyX = turn * 0.18 + fly * 0.75 + flyAccel * 3.85;
+      const flyX = (turn * 0.18 + fly * 0.75 + flyAccel * 3.85) * dir;
+      const verticalLift = lerp(-0.35, 1.25, s.steerPitchY);
       const flyY =
         turn * 0.05 +
-        fly * 0.26 +
-        flyAccel * 0.65 +
+        fly * (0.18 + verticalLift * 0.25) +
+        flyAccel * (0.25 + verticalLift * 0.75) +
         (fly > 0 ? Math.sin(fly * Math.PI * 5.0) * 0.04 : 0);
       const flyZ = -flyAccel * 0.35;
 
@@ -1037,7 +1167,7 @@ export default function TableToCraneHero() {
       mMat.dispose();
       vMat.dispose();
       frontTableTex.dispose();
-      undersideTableTex.dispose();
+      Object.values(undersideTextures).forEach((tx) => tx.dispose());
       Object.values(paperTextures).forEach((tx) => tx.dispose());
       shadowTex.dispose();
       shadowMat.dispose();

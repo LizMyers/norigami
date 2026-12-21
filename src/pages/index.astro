@@ -27,9 +27,12 @@ const description =
   <body>
     <main class="page">
       <div class="content">
-        <header class="brand" tabindex="0" aria-label="Norigami">
-          <NorigamiCrane class="brand__crane" />
-          <span class="brand__wordmark">Norigami</span>
+        <header class="brand-bar">
+          <div class="brand" tabindex="0" aria-label="Norigami">
+            <NorigamiCrane class="brand__crane" />
+            <span class="brand__wordmark">Norigami</span>
+          </div>
+          <a class="proto-link" href="/test-hero">Hero Prototype →</a>
         </header>
 
         <section class="hero" aria-labelledby="hero-heading">
@@ -91,6 +94,35 @@ const description =
     max-width: 880px;
     display: flex;
     flex-direction: column;
+  }
+
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+
+  .proto-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-warm);
+    color: var(--color-text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .proto-link:hover {
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary-hover);
+    background: var(--color-surface-tint-persimmon);
   }
 
   /* Brand lockup — crane tail tip sits flush left with the hero text */
