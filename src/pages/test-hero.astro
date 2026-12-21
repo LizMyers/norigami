@@ -1,0 +1,336 @@
+---
+import '../styles/tokens.css';
+import NorigamiCrane from '../components/NorigamiCrane.astro';
+import TableToCraneHero from '../components/TableToCraneHero';
+
+const title = 'Hero Prototype — Norigami Studios';
+const description =
+  'Interactive origami prototype: watch a 2D Notion database table fold into the Persimmon Terracotta Norigami crane.';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F5F7ED" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600&family=Yuji+Syuku&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Norigami home">
+          <NorigamiCrane class="brand__crane" />
+          <span class="brand__wordmark">Norigami</span>
+        </a>
+        <span class="proto-pill">Hero Prototype</span>
+      </header>
+
+      <main class="hero">
+        <div class="hero__copy">
+          <p class="eyebrow">Notion Architecture · Hero Prototype</p>
+          <h1 class="display">From raw tables to calm systems.</h1>
+          <p class="lede">
+            Watch a flat Notion database fold into the Norigami crane — structure made effortless.
+          </p>
+        </div>
+
+        <div class="hero__stage">
+          <TableToCraneHero client:load />
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--color-surface-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Fold card & always-visible controls */
+  .fold-card {
+    background: var(--color-surface-warm);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .fold-stage {
+    width: 100%;
+    height: clamp(320px, 44vw, 460px);
+    border-radius: var(--radius-md);
+    background: radial-gradient(
+      circle at 50% 42%,
+      #ffffff 0%,
+      var(--color-surface-page) 78%
+    );
+    border: 1px solid var(--color-border-subtle);
+    overflow: hidden;
+    cursor: grab;
+  }
+
+  .fold-stage:active {
+    cursor: grabbing;
+  }
+
+  .fold-stage canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+
+  .fold-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .fold-controls__top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .fold-btn {
+    flex: 0 0 auto;
+    min-width: 106px;
+    padding: 9px 18px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-accent-primary);
+    background: var(--color-accent-primary);
+    color: var(--color-text-inverse);
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .fold-btn:hover {
+    background: var(--color-accent-primary-hover);
+    border-color: var(--color-accent-primary-hover);
+  }
+
+  .fold-btn:focus-visible {
+    outline: 2px solid var(--color-accent-primary-hover);
+    outline-offset: 2px;
+  }
+
+  .fold-scrubber {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+  }
+
+  .fold-scrubber input[type='range'] {
+    width: 100%;
+    accent-color: var(--color-accent-primary);
+    cursor: pointer;
+    height: 6px;
+  }
+
+  .fold-pct {
+    flex: 0 0 42px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-secondary);
+  }
+
+  .fold-stages {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .fold-stage-pill {
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-card);
+    color: var(--color-text-secondary);
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fold-stage-pill:hover {
+    border-color: var(--color-accent-primary);
+    color: var(--color-text-primary);
+  }
+
+  .fold-stage-pill.is-active {
+    background: var(--color-surface-tint-persimmon);
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary-hover);
+  }
+
+  @media (max-width: 640px) {
+    .fold-stages {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<style>
+  .shell {
+    min-height: 100svh;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: clamp(var(--space-lg), 4vw, 48px) clamp(var(--space-lg), 5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(var(--space-xl), 6vh, 64px);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: var(--color-text-primary);
+    border-radius: var(--radius-sm);
+  }
+
+  .brand:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 6px;
+  }
+
+  .brand :global(.brand__crane) {
+    display: block;
+    width: clamp(54px, 6vw, 68px);
+    height: auto;
+    overflow: visible;
+  }
+
+  .brand__wordmark {
+    font-family: var(--font-logo);
+    font-weight: 400;
+    font-size: clamp(26px, 3vw, 34px);
+    line-height: 1;
+    color: var(--color-text-primary);
+  }
+
+  .proto-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-warm);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .hero {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+    align-items: center;
+    gap: clamp(var(--space-xl), 5vw, 64px);
+  }
+
+  .hero__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent-primary-hover);
+  }
+
+  .display {
+    margin: 0;
+    max-width: 12ch;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: clamp(38px, 4.8vw, 60px);
+    line-height: 1.12;
+    letter-spacing: -0.005em;
+    color: var(--color-text-primary);
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 42ch;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(17px, 1.4vw, 19px);
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .hero__stage {
+    min-width: 0;
+  }
+
+  @media (max-width: 960px) {
+    .hero {
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .display {
+      max-width: 18ch;
+    }
+  }
+</style>
