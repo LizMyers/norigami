@@ -1,0 +1,172 @@
+---
+// Persimmon origami crane, inlined from the Norigami Design System (Figma node 25:746).
+// Wings flap gently on load and replay on hover/focus of the brand lockup.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<svg
+  class:list={['norigami-crane', className]}
+  viewBox="26.8242 30.259 61.0914 42.056"
+  fill="none"
+  overflow="visible"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  focusable="false"
+>
+<g id="Origami Crane">
+<g class="crane-wing crane-wing-far">
+<g id="far-wing">
+<path id="Vector" d="M62.9789 65.9877L62.8415 30.259L71.786 59.0704L70.1433 66.072L62.9789 65.9877Z" fill="#D98C61"/>
+<path id="Vector_2" d="M62.8415 30.259L67.4888 61.9598L62.9789 65.9877L62.8415 30.259Z" fill="#A6512C"/>
+<path id="Vector_3" d="M62.8424 30.259L67.4897 61.9598L70.1442 66.072" stroke-width="0.500563" stroke="#C87145"/>
+</g>
+</g>
+<g id="tail">
+<path id="Vector_4" d="M26.8242 70.9172L56.6534 63.8779L68.0563 69.5656L26.8242 70.9172Z" fill="#E4A27C"/>
+<path id="Vector_5" d="M26.8242 70.9172L60.1139 67.1698L68.0563 69.5656L26.8242 70.9172Z" fill="#A14D29"/>
+<path id="Vector_6" d="M26.8242 70.9172L60.1139 67.1698" stroke-width="0.500563" stroke="#CD784D"/>
+</g>
+<g id="neck">
+<path id="Vector_7" d="M66.92 67.1232L72.4381 42.2796L75.4267 38.8106L77.9787 40.1487L73.5166 65.9864L66.92 67.1232Z" fill="#7C361B"/>
+<path id="Vector_8" d="M66.92 67.1232L72.4381 42.2796L75.4267 38.8106L74.8765 43.3735L70.5815 65.4205L66.92 67.1232Z" fill="#E09870"/>
+<path id="Vector_9" d="M70.5811 65.422L74.8762 43.375L75.4263 38.8121" stroke-width="0.500563" stroke="#B35B34"/>
+</g>
+<g id="head-and-beak">
+<path id="Vector_10" d="M75.4286 38.8102L80.6089 38.7776L87.9156 42.3601L79.1815 42.4117L76.1244 41.9026L75.4286 38.8102Z" fill="#7C361B"/>
+<path id="Vector_11" d="M75.4277 38.8088L80.608 38.7762L87.9148 42.3587L79.5892 40.7351L75.4277 38.8088Z" fill="#E9AE8B"/>
+<path id="Vector_12" d="M79.5898 40.7356L87.9154 42.3592" stroke-width="0.500563" stroke="#C56C40"/>
+</g>
+<g id="body">
+<path id="Vector_13" d="M55.0986 65.6418L64.7151 62.0611L73.0916 61.8788L73.5178 65.9876L67.2567 72.315L61.4773 70.1015L55.0986 65.6418Z" fill="#C0673C"/>
+<path id="Vector_14" d="M61.4764 70.0997L73.0906 61.877L73.5169 65.9858L67.2558 72.3132L61.4764 70.0997Z" fill="#6E2E17"/>
+<path id="Vector_15" d="M55.0986 65.6418L64.7151 62.0611L73.0916 61.8788L61.4773 70.1015L55.0986 65.6418Z" fill="#E19B73"/>
+</g>
+<g class="crane-wing crane-wing-near">
+<g id="near-wing">
+<path id="Vector_16" d="M35.8643 38.6448L69.0322 62.7266L61.4769 70.1014L55.0982 65.6417L35.8643 38.6448Z" fill="#F0C0A0"/>
+<path id="Vector_17" d="M35.8643 38.6448L58.8648 64.4843L69.0322 62.7266L61.4769 70.1014L35.8643 38.6448Z" fill="#D48358"/>
+<path id="Vector_18" d="M35.8643 38.6448L55.0982 65.6417L61.4769 70.1014L58.8648 64.4843L35.8643 38.6448Z" fill="#E6A782"/>
+<path id="Vector_19" d="M35.8643 38.6448L58.8648 64.4843L69.0322 62.7266" stroke-width="0.500563" stroke="#C76E42"/>
+</g>
+</g>
+</g>
+</svg>
+
+<style>
+  .norigami-crane {
+    display: block;
+    overflow: visible;
+  }
+
+  /* Fold hinges: where each wing's crease meets the body (SVG user units) */
+  .crane-wing {
+    transform-box: view-box;
+    will-change: transform;
+  }
+
+  /* Near wing attaches along the body edge (55.10, 65.64) → (61.48, 70.10) */
+  .crane-wing-near {
+    transform-origin: 58.29px 67.87px;
+  }
+
+  /* Far wing attaches at its base around (62.98, 65.99) → (70.14, 66.07) */
+  .crane-wing-far {
+    transform-origin: 66.56px 66.03px;
+  }
+
+  /* Page load: 3 unhurried flaps (~0.95s each) after a 0.35s settle */
+  :global(.brand.is-intro) .crane-wing-near {
+    animation: crane-flap-near 2.85s linear 0.35s 1 both;
+  }
+
+  :global(.brand.is-intro) .crane-wing-far {
+    animation: crane-flap-far 2.85s linear 0.47s 1 both;
+  }
+
+  /* Hover / focus replay: 2 gentle flaps */
+  :global(.brand.is-replay) .crane-wing-near {
+    animation: crane-flap-near-2 1.9s linear 0s 1 both;
+  }
+
+  :global(.brand.is-replay) .crane-wing-far {
+    animation: crane-flap-far-2 1.9s linear 0.1s 1 both;
+  }
+
+  @keyframes crane-flap-near {
+    0% { transform: rotate(0deg) scaleY(1); animation-timing-function: ease-in-out; }
+    16.67% { transform: rotate(12deg) scaleY(0.96); animation-timing-function: ease-in-out; }
+    33.33% { transform: rotate(-1.5deg) scaleY(1); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(12deg) scaleY(0.96); animation-timing-function: ease-in-out; }
+    66.67% { transform: rotate(-1.5deg) scaleY(1); animation-timing-function: ease-in-out; }
+    83.33% { transform: rotate(10deg) scaleY(0.97); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg) scaleY(1); }
+  }
+
+  @keyframes crane-flap-far {
+    0% { transform: rotate(0deg) scaleY(1); animation-timing-function: ease-in-out; }
+    16.67% { transform: rotate(-9deg) scaleY(0.94); animation-timing-function: ease-in-out; }
+    33.33% { transform: rotate(1deg) scaleY(1); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(-9deg) scaleY(0.94); animation-timing-function: ease-in-out; }
+    66.67% { transform: rotate(1deg) scaleY(1); animation-timing-function: ease-in-out; }
+    83.33% { transform: rotate(-7deg) scaleY(0.95); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg) scaleY(1); }
+  }
+
+  @keyframes crane-flap-near-2 {
+    0% { transform: rotate(0deg) scaleY(1); animation-timing-function: ease-in-out; }
+    25% { transform: rotate(12deg) scaleY(0.96); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(-1.5deg) scaleY(1); animation-timing-function: ease-in-out; }
+    75% { transform: rotate(10deg) scaleY(0.97); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg) scaleY(1); }
+  }
+
+  @keyframes crane-flap-far-2 {
+    0% { transform: rotate(0deg) scaleY(1); animation-timing-function: ease-in-out; }
+    25% { transform: rotate(-9deg) scaleY(0.94); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(1deg) scaleY(1); animation-timing-function: ease-in-out; }
+    75% { transform: rotate(-7deg) scaleY(0.95); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg) scaleY(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crane-wing,
+    :global(.brand.is-intro) .crane-wing,
+    :global(.brand.is-replay) .crane-wing {
+      animation: none !important;
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  const brand = document.querySelector<HTMLElement>('.brand');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (brand && !reduceMotion.matches) {
+    const wings = Array.from(brand.querySelectorAll<SVGGraphicsElement>('.crane-wing'));
+
+    const clear = () => brand.classList.remove('is-intro', 'is-replay');
+
+    const replay = () => {
+      if (reduceMotion.matches) return;
+      clear();
+      // Force a style flush so the animation restarts cleanly.
+      void brand.getBoundingClientRect();
+      brand.classList.add('is-replay');
+    };
+
+    brand.classList.add('is-intro');
+
+    wings.forEach((wing) => {
+      wing.addEventListener('animationend', (event) => {
+        if (event.target === wing) clear();
+      });
+    });
+
+    brand.addEventListener('pointerenter', replay);
+    brand.addEventListener('focus', replay);
+  }
+</script>

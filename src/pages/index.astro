@@ -1,5 +1,6 @@
 ---
 import '../styles/tokens.css';
+import NorigamiCrane from '../components/NorigamiCrane.astro';
 
 const title = 'Norigami Studios — Coming Q1 2027';
 const description =
@@ -26,15 +27,8 @@ const description =
   <body>
     <main class="page">
       <div class="content">
-        <header class="brand">
-          <img
-            class="brand__crane"
-            src="/norigami-crane.svg"
-            width="124"
-            height="86"
-            alt=""
-            aria-hidden="true"
-          />
+        <header class="brand" tabindex="0" aria-label="Norigami">
+          <NorigamiCrane class="brand__crane" />
           <span class="brand__wordmark">Norigami</span>
         </header>
 
@@ -106,10 +100,21 @@ const description =
     gap: var(--space-md);
   }
 
-  .brand__crane {
+  .brand {
+    outline: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .brand:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 6px;
+  }
+
+  .brand :global(.brand__crane) {
     display: block;
     width: clamp(64px, 8vw, 88px);
     height: auto;
+    overflow: visible;
   }
 
   .brand__wordmark {
