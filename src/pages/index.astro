@@ -1,0 +1,196 @@
+---
+import '../styles/tokens.css';
+
+const title = 'Norigami Studios — Coming Q1 2027';
+const description =
+  'Norigami Studios is opening in early 2027 — calm, architectural Notion systems for growing teams.';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F5F7ED" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href="https://norigami.io/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Shippori+Mincho:wght@400;500;600&family=Yuji+Syuku&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+  </head>
+  <body>
+    <main class="page">
+      <div class="content">
+        <header class="brand">
+          <img
+            class="brand__crane"
+            src="/norigami-crane.svg"
+            width="124"
+            height="86"
+            alt=""
+            aria-hidden="true"
+          />
+          <span class="brand__wordmark">Norigami</span>
+        </header>
+
+        <section class="hero" aria-labelledby="hero-heading">
+          <p class="eyebrow">Notion Architecture · Design Systems · Coming Q1 2027</p>
+          <h1 id="hero-heading" class="display">
+            Calm, architectural Notion systems for growing teams.
+          </h1>
+          <p class="lede">
+            Norigami Studios is opening in early 2027 — bringing design-systems rigor and
+            folded-paper clarity to your Notion workspace.
+          </p>
+        </section>
+
+        <footer class="footer">
+          <span class="footer__rule" aria-hidden="true"></span>
+          <div class="footer__row">
+            <p>© 2027 Norigami Studios · Dublin · London · Remote</p>
+            <p>norigami.io</p>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--color-surface-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-body);
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+</style>
+
+<style>
+  .page {
+    min-height: 100svh;
+    display: flex;
+    justify-content: center;
+    padding: clamp(var(--space-2xl), 8vh, 96px) clamp(var(--space-lg), 6vw, 96px);
+  }
+
+  .content {
+    width: 100%;
+    max-width: 880px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Brand lockup — crane tail tip sits flush left with the hero text */
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  .brand__crane {
+    display: block;
+    width: clamp(64px, 8vw, 88px);
+    height: auto;
+  }
+
+  .brand__wordmark {
+    font-family: var(--font-logo);
+    font-weight: 400;
+    font-size: clamp(32px, 4.2vw, 44px);
+    line-height: 1;
+    color: var(--color-text-primary);
+  }
+
+  .hero {
+    margin-top: clamp(var(--space-3xl), 12vh, 128px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-accent-primary-hover);
+  }
+
+  .display {
+    margin: 0;
+    max-width: 16ch;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: clamp(40px, 6.4vw, 72px);
+    line-height: 1.12;
+    letter-spacing: -0.005em;
+    color: var(--color-text-primary);
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin: var(--space-sm) 0 0;
+    max-width: 54ch;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(18px, 1.6vw, 20px);
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+    text-wrap: pretty;
+  }
+
+  .footer {
+    margin-top: auto;
+    padding-top: clamp(var(--space-3xl), 14vh, 144px);
+  }
+
+  .footer__rule {
+    display: block;
+    width: var(--space-2xl);
+    height: 2px;
+    background: var(--color-accent-primary);
+    margin-bottom: var(--space-lg);
+  }
+
+  .footer__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-sm) var(--space-lg);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  .footer__row p {
+    margin: 0;
+  }
+
+  @media (max-width: 480px) {
+    .brand {
+      gap: var(--space-sm);
+    }
+  }
+</style>

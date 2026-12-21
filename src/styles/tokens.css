@@ -1,0 +1,48 @@
+/* Norigami Design System — Semantic tokens */
+:root {
+  /* Surfaces */
+  --color-surface-page: #F5F7ED;
+  --color-surface-card: #FFFFFF;
+  --color-surface-warm: #F9F7F3;
+  --color-surface-subtle: #EFEBE3;
+  --color-surface-tint-blue: #EEF2F7;
+  --color-surface-tint-persimmon: #FBF1EB;
+
+  /* Text */
+  --color-text-primary: #1C1B19;
+  --color-text-secondary: #66615B;
+  --color-text-inverse: #FFFFFF;
+
+  /* Borders */
+  --color-border-subtle: #E6E1D8;
+  --color-border-strong: #1C1B19;
+
+  /* Accents */
+  --color-accent-primary: #C0673C;
+  --color-accent-primary-hover: #A14D29;
+  --color-accent-primary-soft: #FBF1EB;
+  --color-accent-moss: #5E714C;
+  --color-accent-indigo: #3B4D7A;
+  --color-accent-ochre: #B08D3E;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 999px;
+
+  /* Typography */
+  --font-logo: 'Yuji Syuku', serif;
+  --font-heading: 'Shippori Mincho', serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+}
