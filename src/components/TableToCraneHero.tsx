@@ -17,25 +17,79 @@ interface PaperPreset {
   swatch: string;
   mountain: string;
   valley: string;
+  accent: string;
+  accentHover: string;
+  accentTint: string;
 }
 
+const PAPER_STORAGE_KEY = 'norigami-hero-paper';
+
 const PAPERS: readonly PaperPreset[] = [
-  { id: 'persimmon', label: 'Persimmon', swatch: '#C0673C', mountain: '#9C4D2A', valley: '#F2DAC7' },
-  { id: 'indigo', label: 'Indigo', swatch: '#3B4D7A', mountain: '#2C3B61', valley: '#CFD9EC' },
-  { id: 'moss', label: 'Moss', swatch: '#5E714C', mountain: '#48593A', valley: '#DCE5D1' },
-  { id: 'asanoha', label: 'Asanoha', swatch: 'conic-gradient(from 30deg, #F6EFE3 0 90deg, #C0673C 90deg 180deg, #3B4D7A 180deg 270deg, #B08D3E 270deg 360deg)', mountain: '#9E7B64', valley: '#F2EAE0' },
+  {
+    id: 'persimmon',
+    label: 'Persimmon',
+    swatch: '#C0673C',
+    mountain: '#9C4D2A',
+    valley: '#F2DAC7',
+    accent: '#C0673C',
+    accentHover: '#A14D29',
+    accentTint: '#FBF1EB',
+  },
+  {
+    id: 'indigo',
+    label: 'Indigo',
+    swatch: '#3B4D7A',
+    mountain: '#2C3B61',
+    valley: '#CFD9EC',
+    accent: '#3B4D7A',
+    accentHover: '#2A385C',
+    accentTint: '#EEF2F7',
+  },
+  {
+    id: 'moss',
+    label: 'Moss',
+    swatch: '#5E714C',
+    mountain: '#48593A',
+    valley: '#DCE5D1',
+    accent: '#5E714C',
+    accentHover: '#465637',
+    accentTint: '#F0F4EC',
+  },
+  {
+    id: 'asanoha',
+    label: 'Asanoha',
+    swatch: 'conic-gradient(from 30deg, #F6EFE3 0 90deg, #C0673C 90deg 180deg, #3B4D7A 180deg 270deg, #B08D3E 270deg 360deg)',
+    mountain: '#9E7B64',
+    valley: '#F2EAE0',
+    accent: '#B5522E',
+    accentHover: '#923F21',
+    accentTint: '#FAF0EA',
+  },
 ] as const;
+
+function resolveInitialPaper(): PaperId {
+  if (typeof window === 'undefined') return 'persimmon';
+  const param = new URLSearchParams(window.location.search).get('paper') as PaperId | null;
+  if (param && PAPERS.some((p) => p.id === param)) return param;
+  try {
+    const saved = window.localStorage.getItem(PAPER_STORAGE_KEY) as PaperId | null;
+    if (saved && PAPERS.some((p) => p.id === saved)) return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'persimmon';
+}
 
 const STAGES = [
   { id: '01', label: '01 · Data Table', target: 0 },
-  { id: '02', label: '02 · Crease Lines', target: 0.14 },
-  { id: '03', label: '03 · Folding', target: 0.62 },
-  { id: '04', label: '04 · Take Flight', target: 0.88 },
+  { id: '02', label: '02 · Crease Lines', target: 0.18 },
+  { id: '03', label: '03 · Folding', target: 0.64 },
+  { id: '04', label: '04 · Take Flight', target: 0.90 },
 ] as const;
 
 function getStageIndex(t: number): number {
-  if (t < 0.08) return 0;
-  if (t < 0.18) return 1;
+  if (t < 0.11) return 0;
+  if (t < 0.21) return 1;
   if (t < 0.72) return 2;
   return 3;
 }
@@ -84,24 +138,22 @@ function roundRect(
 }
 
 // ============================================================================
-// High-DPI Notion Data Table CanvasTexture (crisp front OR subtle underside!)
+// High-DPI Unmistakable Notion Database Table CanvasTexture (1280x1280)
 // ============================================================================
 function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture {
-  const size = 1024;
+  const size = 1280;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
 
-  // Base surface: crisp white for front table, warm washi cream for underside imprint
   ctx.fillStyle = subtleUnderside ? '#F5F0E6' : '#FFFFFF';
   ctx.fillRect(0, 0, size, size);
 
   if (subtleUnderside) {
-    // Tactile washi fibers on the underside sheet
-    for (let i = 0; i < 420; i++) {
-      const fx = ((i * 7919) % 1000) / 1000 * size;
-      const fy = ((i * 6271) % 1000) / 1000 * size;
+    for (let i = 0; i < 480; i++) {
+      const fx = (((i * 7919) % 1000) / 1000) * size;
+      const fy = (((i * 6271) % 1000) / 1000) * size;
       const len = 10 + ((i * 3571) % 24);
       const ang = ((i * 1997) % 628) / 100;
       ctx.strokeStyle = i % 2 === 0 ? 'rgba(130, 114, 96, 0.055)' : 'rgba(255, 255, 255, 0.25)';
@@ -115,53 +167,82 @@ function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture 
 
   ctx.save();
   if (subtleUnderside) {
-    // Understated, refined low-contrast imprint true to the original sheet
-    ctx.globalAlpha = 0.26;
+    ctx.globalAlpha = 0.28;
   }
 
-  const pad = 44;
+  const pad = 48;
   const innerW = size - pad * 2;
 
-  ctx.strokeStyle = '#D5CEC2';
-  ctx.lineWidth = 6;
-  ctx.strokeRect(3, 3, size - 6, size - 6);
+  // Crisp subtle Notion page border
+  ctx.strokeStyle = '#E0DFDC';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(2.5, 2.5, size - 5, size - 5);
 
-  // Top database bar
-  ctx.fillStyle = '#F9F7F3';
-  ctx.fillRect(4, 4, size - 8, 108);
-  ctx.strokeStyle = '#E6E1D8';
+  // 1. Notion Page Title Bar (Icon + Bold "Operations Hub")
+  ctx.fillStyle = '#37352F';
+  roundRect(ctx, pad, 52, 42, 42, 8);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(pad + 9, 63, 24, 3.5);
+  ctx.fillRect(pad + 9, 71, 24, 3.5);
+  ctx.fillRect(pad + 9, 79, 17, 3.5);
+
+  ctx.fillStyle = '#37352F';
+  ctx.font = '700 40px -apple-system, BlinkMacSystemFont, "Segoe UI", "IBM Plex Sans", sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Operations Hub', pad + 58, 74);
+
+  // 2. Notion Database View Tabs (Table [active], Board, Timeline) + Filter · Sort + Blue "New ▾" button
+  const tabY = 148;
+  ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
+  ctx.fillStyle = '#37352F';
+  ctx.fillText('Table', pad + 4, tabY);
+  // Active tab underline
+  ctx.fillStyle = '#37352F';
+  ctx.fillRect(pad, tabY + 24, 68, 3.5);
+
+  ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
+  ctx.fillStyle = '#787774';
+  ctx.fillText('Board', pad + 102, tabY);
+  ctx.fillText('Timeline', pad + 196, tabY);
+
+  // Right toolbar: Filter · Sort · Blue "New ▾" button
+  ctx.fillStyle = '#787774';
+  ctx.font = '500 21px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
+  ctx.fillText('Filter', size - pad - 270, tabY);
+  ctx.fillText('Sort', size - pad - 192, tabY);
+
+  // Iconic Notion Blue "New ▾" CTA
+  ctx.fillStyle = '#2383E2';
+  roundRect(ctx, size - pad - 122, tabY - 22, 122, 44, 8);
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
+  ctx.fillText('New', size - pad - 100, tabY + 1);
+  // Divider & chevron inside New button
+  ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(size - pad - 38, tabY - 14);
+  ctx.lineTo(size - pad - 38, tabY + 14);
+  ctx.stroke();
+  ctx.font = '600 18px -apple-system, sans-serif';
+  ctx.fillText('▾', size - pad - 27, tabY + 1);
+
+  // Horizontal divider under tabs
+  ctx.strokeStyle = '#E9E9E7';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(4, 112);
-  ctx.lineTo(size - 4, 112);
+  ctx.moveTo(pad, tabY + 27);
+  ctx.lineTo(size - pad, tabY + 27);
   ctx.stroke();
 
-  // Table icon
-  ctx.fillStyle = '#66615B';
-  for (let i = 0; i < 3; i++) {
-    ctx.fillRect(pad, 45 + i * 10, 26, 3.5);
-  }
-
-  ctx.fillStyle = '#1C1B19';
-  ctx.font = '600 30px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Operations Hub · Table View', pad + 40, 58);
-
-  // Record count badge
-  ctx.fillStyle = '#EFEBE3';
-  roundRect(ctx, size - pad - 134, 38, 134, 40, 20);
-  ctx.fill();
-  ctx.fillStyle = '#66615B';
-  ctx.font = '500 19px "IBM Plex Sans", -apple-system, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('6 systems', size - pad - 67, 59);
-  ctx.textAlign = 'left';
-
+  // 3. Column Header Row: Aa Name | ● Status | ◎ Owner | ⚑ Priority
   const colWidths = [
-    Math.round(innerW * 0.36),
-    Math.round(innerW * 0.24),
-    Math.round(innerW * 0.2),
-    Math.round(innerW * 0.2),
+    Math.round(innerW * 0.37),
+    Math.round(innerW * 0.25),
+    Math.round(innerW * 0.20),
+    Math.round(innerW * 0.18),
   ];
   const colX = [
     pad,
@@ -170,91 +251,131 @@ function createNotionTableTexture(subtleUnderside = false): THREE.CanvasTexture 
     pad + colWidths[0] + colWidths[1] + colWidths[2],
   ];
 
-  // Column header row
-  const headY = 112;
-  const headH = 68;
-  ctx.fillStyle = '#FCFAF7';
-  ctx.fillRect(4, headY, size - 8, headH);
-  ctx.strokeStyle = '#E6E1D8';
+  const headY = tabY + 28;
+  const headH = 66;
+  ctx.fillStyle = '#F7F6F3';
+  ctx.fillRect(pad, headY, innerW, headH);
+  ctx.strokeStyle = '#E9E9E7';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(4, headY + headH);
-  ctx.lineTo(size - 4, headY + headH);
+  ctx.moveTo(pad, headY + headH);
+  ctx.lineTo(size - pad, headY + headH);
   ctx.stroke();
 
-  const headers = ['System', 'Status', 'Lead', 'Cadence'];
-  ctx.fillStyle = '#7A736B';
-  ctx.font = '600 20px "IBM Plex Sans", -apple-system, sans-serif';
+  const headers = ['Aa  Name', '◉  Status', '◎  Owner', '⚑  Priority'];
+  ctx.fillStyle = '#787774';
+  ctx.font = '500 21px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
   headers.forEach((h, idx) => {
-    ctx.fillText(h, colX[idx] + 10, headY + headH / 2);
+    ctx.fillText(h, colX[idx] + 16, headY + headH / 2);
   });
 
-  const rows: [string, string, string, string, string, string][] = [
-    ['Client Onboarding', 'Active', '#E7F0E4', '#42593B', 'Delivery', 'Weekly'],
-    ['Quarterly OKRs', 'In Review', '#E6ECF5', '#32446B', 'Strategy', 'Quarterly'],
-    ['Design System', 'Shipped', '#FBECE4', '#A14D29', 'Brand', 'Ongoing'],
-    ['Sprint Triage', 'Active', '#E7F0E4', '#42593B', 'Product', 'Bi-weekly'],
-    ['Hiring Pipeline', 'Planned', '#F7F0DF', '#876926', 'People', 'Monthly'],
-    ['Knowledge Wiki', 'Shipped', '#FBECE4', '#A14D29', 'Ops', 'Continuous'],
+  // 4. Authentic Notion Database Rows with Colored Status Dots & Rounded Pills
+  const rows: [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+  ][] = [
+    ['Client Onboarding', 'In Progress', '#D3E5EF', '#183347', '#2E7CD1', 'Delivery', 'High', '#FFE2DD', '#5D1715'],
+    ['Quarterly OKRs', 'Review', '#FDECC8', '#402C1B', '#CB912F', 'Strategy', 'High', '#FFE2DD', '#5D1715'],
+    ['Design System', 'Done', '#DBEDDB', '#1C3829', '#448361', 'Brand', 'Medium', '#FDECC8', '#402C1B'],
+    ['Sprint Triage', 'In Progress', '#D3E5EF', '#183347', '#2E7CD1', 'Product', 'Medium', '#FDECC8', '#402C1B'],
+    ['Vendor Renewal', 'Blocked', '#FFE2DD', '#5D1715', '#D44C47', 'Finance', 'High', '#FFE2DD', '#5D1715'],
+    ['Knowledge Wiki', 'Done', '#DBEDDB', '#1C3829', '#448361', 'Ops', 'Low', '#E3E2E0', '#37352F'],
+    ['Launch Checklist', 'In Progress', '#D3E5EF', '#183347', '#2E7CD1', 'Growth', 'Medium', '#FDECC8', '#402C1B'],
   ];
 
   const rowStartY = headY + headH;
   const rowH = 122;
 
-  rows.forEach(([name, status, pillBg, pillFg, lead, cadence], rIdx) => {
+  rows.forEach(([name, status, pillBg, pillFg, dotColor, owner, priority, priBg, priFg], rIdx) => {
     const ry = rowStartY + rIdx * rowH;
     const midY = ry + rowH / 2;
 
     if (rIdx % 2 === 1) {
-      ctx.fillStyle = '#FAF8F4';
-      ctx.fillRect(4, ry, size - 8, rowH);
+      ctx.fillStyle = '#FBFAF8';
+      ctx.fillRect(pad, ry, innerW, rowH);
     }
 
-    ctx.strokeStyle = '#EAE5DC';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#E9E9E7';
+    ctx.lineWidth = 1.75;
     ctx.beginPath();
-    ctx.moveTo(4, ry + rowH);
-    ctx.lineTo(size - 4, ry + rowH);
+    ctx.moveTo(pad, ry + rowH);
+    ctx.lineTo(size - pad, ry + rowH);
     ctx.stroke();
 
-    ctx.fillStyle = '#1C1B19';
-    ctx.font = '600 23px "IBM Plex Sans", -apple-system, sans-serif';
-    ctx.fillText(name, colX[0] + 10, midY);
+    // Small Notion page icon + Name
+    ctx.strokeStyle = '#9B9A97';
+    ctx.lineWidth = 2;
+    roundRect(ctx, colX[0] + 16, midY - 12, 18, 23, 3);
+    ctx.stroke();
 
-    ctx.font = '600 18px "IBM Plex Sans", -apple-system, sans-serif';
-    const textW = ctx.measureText(status).width;
-    const pillW = textW + 30;
-    const pillH = 38;
+    ctx.fillStyle = '#37352F';
+    ctx.font = '600 25px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
+    ctx.fillText(name, colX[0] + 46, midY);
+
+    // Notion Status Pill with colored dot
+    ctx.font = '600 21px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
+    const statusW = ctx.measureText(status).width;
+    const pillW = statusW + 52;
+    const pillH = 42;
     ctx.fillStyle = pillBg;
-    roundRect(ctx, colX[1] + 10, midY - pillH / 2, pillW, pillH, 19);
+    roundRect(ctx, colX[1] + 16, midY - pillH / 2, pillW, pillH, 21);
     ctx.fill();
+
+    ctx.fillStyle = dotColor;
+    ctx.beginPath();
+    ctx.arc(colX[1] + 35, midY, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.fillStyle = pillFg;
-    ctx.fillText(status, colX[1] + 25, midY + 1);
+    ctx.fillText(status, colX[1] + 50, midY + 1);
 
-    ctx.fillStyle = '#534E48';
-    ctx.font = '500 21px "IBM Plex Sans", -apple-system, sans-serif';
-    ctx.fillText(lead, colX[2] + 10, midY);
+    // Owner with subtle avatar circle
+    ctx.fillStyle = '#E9E9E7';
+    ctx.beginPath();
+    ctx.arc(colX[2] + 28, midY, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#55534E';
+    ctx.font = '600 16px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(owner[0], colX[2] + 28, midY + 1);
+    ctx.textAlign = 'left';
 
-    ctx.fillStyle = '#7A736B';
-    ctx.font = '400 20px "IBM Plex Sans", -apple-system, sans-serif';
-    ctx.fillText(cadence, colX[3] + 10, midY);
+    ctx.fillStyle = '#37352F';
+    ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
+    ctx.fillText(owner, colX[2] + 52, midY);
+
+    // Priority tag
+    ctx.font = '600 19px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
+    const priW = ctx.measureText(priority).width + 30;
+    ctx.fillStyle = priBg;
+    roundRect(ctx, colX[3] + 16, midY - 18, priW, 36, 8);
+    ctx.fill();
+    ctx.fillStyle = priFg;
+    ctx.fillText(priority, colX[3] + 31, midY + 1);
   });
 
   // Vertical column guides
-  ctx.strokeStyle = '#ECE7DF';
+  ctx.strokeStyle = '#E9E9E7';
   ctx.lineWidth = 1.5;
   for (let c = 1; c < colX.length; c++) {
     ctx.beginPath();
-    ctx.moveTo(colX[c] - 4, headY);
-    ctx.lineTo(colX[c] - 4, rowStartY + rows.length * rowH);
+    ctx.moveTo(colX[c], headY);
+    ctx.lineTo(colX[c], rowStartY + rows.length * rowH);
     ctx.stroke();
   }
 
-  // Footer row
+  // Notion "+ New page" footer row
   const footY = rowStartY + rows.length * rowH;
-  ctx.fillStyle = '#928B82';
-  ctx.font = '500 20px "IBM Plex Sans", -apple-system, sans-serif';
-  ctx.fillText('+ New system', pad + 10, footY + (size - footY) / 2);
+  ctx.fillStyle = '#9B9A97';
+  ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "IBM Plex Sans", sans-serif';
+  ctx.fillText('+  New page', pad + 18, footY + (size - footY) / 2);
 
   ctx.restore();
 
@@ -413,6 +534,17 @@ export default function TableToCraneHero() {
   const [progress, setProgress] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [paper, setPaper] = useState<PaperId>('persimmon');
+  const paperRef = useRef<PaperId>(paper);
+
+  const handleSelectPaper = (next: PaperId) => {
+    paperRef.current = next;
+    setPaper(next);
+    try {
+      window.localStorage.setItem(PAPER_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const materialsRef = useRef<{
     frontPaperMat: THREE.MeshStandardMaterial;
@@ -448,10 +580,9 @@ export default function TableToCraneHero() {
     if (!container) return;
 
     const params = new URLSearchParams(window.location.search);
-    const paramPaper = params.get('paper') as PaperId | null;
-    if (paramPaper && PAPERS.some((p) => p.id === paramPaper)) {
-      setPaper(paramPaper);
-    }
+    const resolvedPaper = resolveInitialPaper();
+    paperRef.current = resolvedPaper;
+    setPaper(resolvedPaper);
 
     const paramT = params.get('t');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -564,14 +695,16 @@ export default function TableToCraneHero() {
       asanoha: createAsanohaWashiTexture(),
     };
 
-    const initialPaper: PaperId =
-      paramPaper && PAPERS.some((p) => p.id === paramPaper) ? paramPaper : 'persimmon';
+    const initialPaper: PaperId = paperRef.current;
     const initialPreset = PAPERS.find((p) => p.id === initialPaper) ?? PAPERS[0];
 
     // Layer 1 (FrontSide): Crisp 2D Notion table that dissolves swiftly into the selected paper
     const tableMat = new THREE.MeshStandardMaterial({
       map: frontTableTex,
-      roughness: 0.72,
+      emissive: '#FFFFFF',
+      emissiveMap: frontTableTex,
+      emissiveIntensity: 0.32,
+      roughness: 0.85,
       metalness: 0.0,
       side: THREE.FrontSide,
       transparent: true,
@@ -676,9 +809,9 @@ export default function TableToCraneHero() {
       //   0.72 -> 0.81 (~0.55s): Decisive banked turn onto upper-right flight heading
       //   0.81 -> 1.00 (~1.15s): Wing-beats + accelerating glide up-right out of frame
       // ======================================================================
-      const dissolve = rangeT(t, 0.03, 0.13);
-      const creaseDraw = rangeT(t, 0.05, 0.14);
-      const foldRaw = clamp01((t - 0.14) / (0.56 - 0.14));
+      const dissolve = rangeT(t, 0.10, 0.19);
+      const creaseDraw = rangeT(t, 0.11, 0.20);
+      const foldRaw = clamp01((t - 0.18) / (0.58 - 0.18));
       const foldProgress = easeInOutCubic(foldRaw);
 
       const pauseBreath = t >= 0.56 && t < 0.74
@@ -775,14 +908,16 @@ export default function TableToCraneHero() {
 
       const baseRotX =
         lerp(Math.PI / 2, 1.12, tiltStage) * (1 - orbitStage) +
-        lerp(0.32, 0.16, turn) * orbitStage;
+        lerp(0.30, 0.20, turn) * orbitStage;
 
+      // Turn head/beak smoothly across the front (+1.72 -> +3.78) so it faces SCREEN-RIGHT (+X)
+      // in an iconic slight 3/4 profile (tilted ~18 deg toward viewer) — never showing its rear!
       const baseRotY =
         lerp(0, 0.35, tiltStage) * (1 - orbitStage) +
-        lerp(1.72, -0.58, turn) * orbitStage -
-        fly * 0.12;
+        lerp(1.72, 3.78, turn) * orbitStage +
+        fly * 0.10;
 
-      const baseRotZ = lerp(0, 0.03, orbitStage) + turn * 0.24 + fly * 0.08;
+      const baseRotZ = lerp(0, 0.02, orbitStage) + turn * 0.12 + fly * 0.08;
 
       craneGroup.rotation.order = 'YXZ';
       craneGroup.rotation.x = baseRotX + stateRef.current.smoothPointerY * 0.15;
@@ -799,13 +934,13 @@ export default function TableToCraneHero() {
       const baseY = lerp(0.18, 0.08, foldProgress) + pauseBreath;
 
       const flyAccel = fly * fly;
-      const flyX = turn * 0.16 + fly * 0.55 + flyAccel * 3.9;
+      const flyX = turn * 0.18 + fly * 0.75 + flyAccel * 3.85;
       const flyY =
-        turn * 0.08 +
-        fly * 0.45 +
-        flyAccel * 1.75 +
-        (fly > 0 ? Math.sin(fly * Math.PI * 5.0) * 0.045 : 0);
-      const flyZ = -flyAccel * 1.1;
+        turn * 0.05 +
+        fly * 0.26 +
+        flyAccel * 0.65 +
+        (fly > 0 ? Math.sin(fly * Math.PI * 5.0) * 0.04 : 0);
+      const flyZ = -flyAccel * 0.35;
 
       craneGroup.position.set(baseX + flyX, baseY + flyY, flyZ);
 
@@ -976,8 +1111,19 @@ export default function TableToCraneHero() {
           ? 'Flying…'
           : 'Unfold';
 
+  const activePaperPreset = PAPERS.find((p) => p.id === paper) ?? PAPERS[0];
+
   return (
-    <div className="cinema-stage">
+    <div
+      className="cinema-stage"
+      style={
+        {
+          '--hero-accent': activePaperPreset.accent,
+          '--hero-accent-hover': activePaperPreset.accentHover,
+          '--hero-accent-tint': activePaperPreset.accentTint,
+        } as React.CSSProperties
+      }
+    >
       <div
         className="cinema-canvas"
         ref={mountRef}
@@ -994,7 +1140,7 @@ export default function TableToCraneHero() {
               key={p.id}
               type="button"
               className={`paper-swatch ${paper === p.id ? 'is-active' : ''}`}
-              onClick={() => setPaper(p.id)}
+              onClick={() => handleSelectPaper(p.id)}
               aria-pressed={paper === p.id}
               title={p.label}
               aria-label={`${p.label} paper`}

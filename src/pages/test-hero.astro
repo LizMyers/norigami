@@ -136,8 +136,8 @@ const description =
     min-width: 96px;
     padding: 8px 16px;
     border-radius: var(--radius-full);
-    border: 1px solid var(--color-accent-primary);
-    background: var(--color-accent-primary);
+    border: 1px solid var(--hero-accent, #C0673C);
+    background: var(--hero-accent, #C0673C);
     color: var(--color-text-inverse);
     font-family: var(--font-body);
     font-weight: 500;
@@ -148,12 +148,12 @@ const description =
   }
 
   .dock-btn:hover {
-    background: var(--color-accent-primary-hover);
-    border-color: var(--color-accent-primary-hover);
+    background: var(--hero-accent-hover, var(--hero-accent-hover, #A14D29));
+    border-color: var(--hero-accent-hover, #A14D29);
   }
 
   .dock-btn:focus-visible {
-    outline: 2px solid var(--color-accent-primary-hover);
+    outline: 2px solid var(--hero-accent-hover, #A14D29);
     outline-offset: 2px;
   }
 
@@ -165,7 +165,7 @@ const description =
 
   .dock-scrubber input[type='range'] {
     width: 100%;
-    accent-color: var(--color-accent-primary);
+    accent-color: var(--hero-accent, var(--hero-accent, #C0673C));
     cursor: pointer;
     height: 6px;
   }
@@ -204,14 +204,14 @@ const description =
   }
 
   .dock-pill:hover {
-    border-color: var(--color-accent-primary);
+    border-color: var(--hero-accent, var(--hero-accent, #C0673C));
     color: var(--color-text-primary);
   }
 
   .dock-pill.is-active {
-    background: var(--color-surface-tint-persimmon);
-    border-color: var(--color-accent-primary);
-    color: var(--color-accent-primary-hover);
+    background: var(--hero-accent-tint, var(--hero-accent-tint, #FBF1EB));
+    border-color: var(--hero-accent, var(--hero-accent, #C0673C));
+    color: var(--hero-accent-hover, var(--hero-accent-hover, #A14D29));
   }
 
   .paper-picker {
@@ -338,7 +338,7 @@ const description =
   }
 
   .brand:focus-visible {
-    outline: 2px solid var(--color-accent-primary);
+    outline: 2px solid var(--hero-accent, #C0673C);
     outline-offset: 6px;
   }
 
@@ -394,7 +394,7 @@ const description =
     line-height: 1.5;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-accent-primary-hover);
+    color: var(--hero-accent-hover, #A14D29);
   }
 
   .display {
