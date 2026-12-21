@@ -5,7 +5,7 @@ import TableToCraneHero from '../components/TableToCraneHero';
 
 const title = 'Hero Prototype — Norigami Studios';
 const description =
-  'Interactive origami prototype: watch a 2D Notion database table fold into the Persimmon Terracotta Norigami crane.';
+  'Full-screen interactive origami prototype: a 2D Notion database table dissolves into Persimmon Terracotta paper, folds into a single-sheet traditional crane, and takes flight.';
 ---
 
 <!doctype html>
@@ -25,7 +25,11 @@ const description =
     <title>{title}</title>
   </head>
   <body>
-    <div class="shell">
+    <main class="viewport">
+      <!-- Full-bleed edge-to-edge WebGL stage + floating control dock -->
+      <TableToCraneHero client:load />
+
+      <!-- Floating minimal transparent top navigation -->
       <header class="topbar">
         <a class="brand" href="/" aria-label="Norigami home">
           <NorigamiCrane class="brand__crane" />
@@ -34,20 +38,15 @@ const description =
         <span class="proto-pill">Hero Prototype</span>
       </header>
 
-      <main class="hero">
-        <div class="hero__copy">
-          <p class="eyebrow">Notion Architecture · Hero Prototype</p>
-          <h1 class="display">From raw tables to calm systems.</h1>
-          <p class="lede">
-            Watch a flat Notion database fold into the Norigami crane — structure made effortless.
-          </p>
-        </div>
-
-        <div class="hero__stage">
-          <TableToCraneHero client:load />
-        </div>
-      </main>
-    </div>
+      <!-- Subtle, airy editorial headline overlay (pointer-events: none) -->
+      <section class="editorial" aria-labelledby="hero-heading">
+        <p class="eyebrow">Notion Architecture · Hero Prototype</p>
+        <h1 id="hero-heading" class="display">From raw tables to calm systems.</h1>
+        <p class="lede">
+          A flat Notion database dissolves into folded paper, takes form, and lifts off.
+        </p>
+      </section>
+    </main>
   </body>
 </html>
 
@@ -62,6 +61,9 @@ const description =
   body {
     margin: 0;
     padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
   }
 
   body {
@@ -73,115 +75,125 @@ const description =
     text-rendering: optimizeLegibility;
   }
 
-  /* Fold card & always-visible controls */
-  .fold-card {
-    background: var(--color-surface-warm);
-    border: 1px solid var(--color-border-subtle);
-    border-radius: var(--radius-lg);
-    padding: var(--space-md);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
+  .cinema-stage {
+    position: relative;
+    width: 100vw;
+    height: 100svh;
+    overflow: hidden;
+    background: radial-gradient(
+      ellipse 78% 72% at 54% 46%,
+      #ffffff 0%,
+      var(--color-surface-page) 62%,
+      #ebede0 100%
+    );
   }
 
-  .fold-stage {
+  .cinema-canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: clamp(320px, 44vw, 460px);
-    border-radius: var(--radius-md);
-    background: radial-gradient(
-      circle at 50% 42%,
-      #ffffff 0%,
-      var(--color-surface-page) 78%
-    );
-    border: 1px solid var(--color-border-subtle);
-    overflow: hidden;
+    height: 100%;
     cursor: grab;
   }
 
-  .fold-stage:active {
+  .cinema-canvas:active {
     cursor: grabbing;
   }
 
-  .fold-stage canvas {
+  .cinema-canvas canvas {
     display: block;
     width: 100% !important;
     height: 100% !important;
   }
 
-  .fold-controls {
+  /* Translucent floating bottom control dock — always visible */
+  .control-dock {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(16px, 3vh, 28px);
+    transform: translateX(-50%);
+    z-index: 12;
+    width: min(640px, calc(100vw - 32px));
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(249, 247, 243, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(230, 225, 216, 0.92);
+    box-shadow: 0 10px 34px rgba(28, 27, 25, 0.06);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
-  .fold-controls__top {
+  .control-dock__top {
     display: flex;
     align-items: center;
-    gap: var(--space-md);
+    gap: 14px;
   }
 
-  .fold-btn {
+  .dock-btn {
     flex: 0 0 auto;
-    min-width: 106px;
-    padding: 9px 18px;
+    min-width: 96px;
+    padding: 8px 16px;
     border-radius: var(--radius-full);
     border: 1px solid var(--color-accent-primary);
     background: var(--color-accent-primary);
     color: var(--color-text-inverse);
     font-family: var(--font-body);
     font-weight: 500;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.2;
     cursor: pointer;
     transition: background-color 0.16s ease, border-color 0.16s ease;
   }
 
-  .fold-btn:hover {
+  .dock-btn:hover {
     background: var(--color-accent-primary-hover);
     border-color: var(--color-accent-primary-hover);
   }
 
-  .fold-btn:focus-visible {
+  .dock-btn:focus-visible {
     outline: 2px solid var(--color-accent-primary-hover);
     outline-offset: 2px;
   }
 
-  .fold-scrubber {
+  .dock-scrubber {
     flex: 1 1 auto;
     display: flex;
     align-items: center;
   }
 
-  .fold-scrubber input[type='range'] {
+  .dock-scrubber input[type='range'] {
     width: 100%;
     accent-color: var(--color-accent-primary);
     cursor: pointer;
     height: 6px;
   }
 
-  .fold-pct {
-    flex: 0 0 42px;
+  .dock-pct {
+    flex: 0 0 40px;
     text-align: right;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     color: var(--color-text-secondary);
   }
 
-  .fold-stages {
+  .dock-stages {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
   }
 
-  .fold-stage-pill {
-    padding: 7px 4px;
+  .dock-pill {
+    padding: 6px 8px;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border-subtle);
-    background: var(--color-surface-card);
+    border: 1px solid rgba(230, 225, 216, 0.9);
+    background: rgba(255, 255, 255, 0.72);
     color: var(--color-text-secondary);
     font-family: var(--font-body);
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 500;
     line-height: 1.25;
     text-align: center;
@@ -192,46 +204,50 @@ const description =
     text-overflow: ellipsis;
   }
 
-  .fold-stage-pill:hover {
+  .dock-pill:hover {
     border-color: var(--color-accent-primary);
     color: var(--color-text-primary);
   }
 
-  .fold-stage-pill.is-active {
+  .dock-pill.is-active {
     background: var(--color-surface-tint-persimmon);
     border-color: var(--color-accent-primary);
     color: var(--color-accent-primary-hover);
   }
 
-  @media (max-width: 640px) {
-    .fold-stages {
+  @media (max-width: 600px) {
+    .dock-stages {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>
 
 <style>
-  .shell {
-    min-height: 100svh;
-    max-width: 1220px;
-    margin: 0 auto;
-    padding: clamp(var(--space-lg), 4vw, 48px) clamp(var(--space-lg), 5vw, 64px);
-    display: flex;
-    flex-direction: column;
-    gap: clamp(var(--space-xl), 6vh, 64px);
+  .viewport {
+    position: relative;
+    width: 100vw;
+    height: 100svh;
+    overflow: hidden;
   }
 
   .topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 12;
+    padding: clamp(18px, 3vw, 32px) clamp(20px, 4vw, 48px);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-md);
+    pointer-events: none;
   }
 
   .brand {
+    pointer-events: auto;
     display: inline-flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     text-decoration: none;
     color: var(--color-text-primary);
     border-radius: var(--radius-sm);
@@ -244,7 +260,7 @@ const description =
 
   .brand :global(.brand__crane) {
     display: block;
-    width: clamp(54px, 6vw, 68px);
+    width: clamp(48px, 5vw, 62px);
     height: auto;
     overflow: visible;
   }
@@ -252,44 +268,45 @@ const description =
   .brand__wordmark {
     font-family: var(--font-logo);
     font-weight: 400;
-    font-size: clamp(26px, 3vw, 34px);
+    font-size: clamp(24px, 2.6vw, 30px);
     line-height: 1;
     color: var(--color-text-primary);
   }
 
   .proto-pill {
+    pointer-events: auto;
     display: inline-flex;
     align-items: center;
     padding: 6px 14px;
     border-radius: var(--radius-full);
-    border: 1px solid var(--color-border-subtle);
-    background: var(--color-surface-warm);
+    border: 1px solid rgba(230, 225, 216, 0.9);
+    background: rgba(249, 247, 243, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     color: var(--color-text-secondary);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
-  .hero {
-    flex: 1 1 auto;
-    display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
-    align-items: center;
-    gap: clamp(var(--space-xl), 5vw, 64px);
-  }
-
-  .hero__copy {
+  .editorial {
+    position: absolute;
+    left: clamp(20px, 4vw, 48px);
+    top: clamp(92px, 14vh, 132px);
+    z-index: 8;
+    max-width: min(360px, calc(100vw - 40px));
+    pointer-events: none;
     display: flex;
     flex-direction: column;
-    gap: var(--space-lg);
+    gap: 12px;
   }
 
   .eyebrow {
     margin: 0;
     font-family: var(--font-body);
     font-weight: 500;
-    font-size: 12px;
+    font-size: 11.5px;
     line-height: 1.5;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -298,11 +315,10 @@ const description =
 
   .display {
     margin: 0;
-    max-width: 12ch;
     font-family: var(--font-heading);
     font-weight: 600;
-    font-size: clamp(38px, 4.8vw, 60px);
-    line-height: 1.12;
+    font-size: clamp(28px, 3.1vw, 42px);
+    line-height: 1.15;
     letter-spacing: -0.005em;
     color: var(--color-text-primary);
     text-wrap: balance;
@@ -310,27 +326,23 @@ const description =
 
   .lede {
     margin: 0;
-    max-width: 42ch;
+    max-width: 34ch;
     font-family: var(--font-body);
     font-weight: 400;
-    font-size: clamp(17px, 1.4vw, 19px);
-    line-height: 1.6;
+    font-size: clamp(14px, 1.15vw, 15.5px);
+    line-height: 1.55;
     color: var(--color-text-secondary);
     text-wrap: pretty;
   }
 
-  .hero__stage {
-    min-width: 0;
-  }
-
-  @media (max-width: 960px) {
-    .hero {
-      grid-template-columns: 1fr;
-      align-items: start;
+  @media (max-width: 768px) {
+    .editorial {
+      top: 76px;
+      max-width: calc(100vw - 40px);
     }
 
-    .display {
-      max-width: 18ch;
+    .lede {
+      display: none;
     }
   }
 </style>
