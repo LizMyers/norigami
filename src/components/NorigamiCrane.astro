@@ -1,6 +1,7 @@
 ---
 // Persimmon origami crane, inlined from the Norigami Design System (Figma node 25:746).
-// Wings flap gently on load and replay on hover/focus of the brand lockup.
+// Wings flap gently on load and replay on hover/focus of the brand lockup;
+// the neck/head nod and the tail flex in sync, like a flapping origami crane (habataku tsuru).
 interface Props {
   class?: string;
 }
@@ -24,11 +25,14 @@ const { class: className } = Astro.props;
 <path id="Vector_3" d="M62.8424 30.259L67.4897 61.9598L70.1442 66.072" stroke-width="0.500563" stroke="#C87145"/>
 </g>
 </g>
+<g class="crane-tail">
 <g id="tail">
 <path id="Vector_4" d="M26.8242 70.9172L56.6534 63.8779L68.0563 69.5656L26.8242 70.9172Z" fill="#E4A27C"/>
 <path id="Vector_5" d="M26.8242 70.9172L60.1139 67.1698L68.0563 69.5656L26.8242 70.9172Z" fill="#A14D29"/>
 <path id="Vector_6" d="M26.8242 70.9172L60.1139 67.1698" stroke-width="0.500563" stroke="#CD784D"/>
 </g>
+</g>
+<g class="crane-head">
 <g id="neck">
 <path id="Vector_7" d="M66.92 67.1232L72.4381 42.2796L75.4267 38.8106L77.9787 40.1487L73.5166 65.9864L66.92 67.1232Z" fill="#7C361B"/>
 <path id="Vector_8" d="M66.92 67.1232L72.4381 42.2796L75.4267 38.8106L74.8765 43.3735L70.5815 65.4205L66.92 67.1232Z" fill="#E09870"/>
@@ -38,6 +42,7 @@ const { class: className } = Astro.props;
 <path id="Vector_10" d="M75.4286 38.8102L80.6089 38.7776L87.9156 42.3601L79.1815 42.4117L76.1244 41.9026L75.4286 38.8102Z" fill="#7C361B"/>
 <path id="Vector_11" d="M75.4277 38.8088L80.608 38.7762L87.9148 42.3587L79.5892 40.7351L75.4277 38.8088Z" fill="#E9AE8B"/>
 <path id="Vector_12" d="M79.5898 40.7356L87.9154 42.3592" stroke-width="0.500563" stroke="#C56C40"/>
+</g>
 </g>
 <g id="body">
 <path id="Vector_13" d="M55.0986 65.6418L64.7151 62.0611L73.0916 61.8788L73.5178 65.9876L67.2567 72.315L61.4773 70.1015L55.0986 65.6418Z" fill="#C0673C"/>
@@ -77,6 +82,22 @@ const { class: className } = Astro.props;
     transform-origin: 66.56px 66.03px;
   }
 
+  .crane-head,
+  .crane-tail {
+    transform-box: view-box;
+    will-change: transform;
+  }
+
+  /* Neck joins the body along (66.92, 67.12) → (73.52, 65.99) */
+  .crane-head {
+    transform-origin: 70.22px 66.55px;
+  }
+
+  /* Tail joins the body near (56.65, 63.88) → (60.11, 67.17) */
+  .crane-tail {
+    transform-origin: 57.8px 66.2px;
+  }
+
   /* Page load: 3 unhurried flaps (~0.95s each) after a 0.35s settle */
   :global(.brand.is-intro) .crane-wing-near {
     animation: crane-flap-near 2.85s linear 0.35s 1 both;
@@ -86,6 +107,14 @@ const { class: className } = Astro.props;
     animation: crane-flap-far 2.85s linear 0.47s 1 both;
   }
 
+  :global(.brand.is-intro) .crane-head {
+    animation: crane-nod 2.85s linear 0.35s 1 both;
+  }
+
+  :global(.brand.is-intro) .crane-tail {
+    animation: crane-tail-flex 2.85s linear 0.35s 1 both;
+  }
+
   /* Hover / focus replay: 2 gentle flaps */
   :global(.brand.is-replay) .crane-wing-near {
     animation: crane-flap-near-2 1.9s linear 0s 1 both;
@@ -93,6 +122,14 @@ const { class: className } = Astro.props;
 
   :global(.brand.is-replay) .crane-wing-far {
     animation: crane-flap-far-2 1.9s linear 0.1s 1 both;
+  }
+
+  :global(.brand.is-replay) .crane-head {
+    animation: crane-nod-2 1.9s linear 0s 1 both;
+  }
+
+  :global(.brand.is-replay) .crane-tail {
+    animation: crane-tail-flex-2 1.9s linear 0s 1 both;
   }
 
   @keyframes crane-flap-near {
@@ -131,8 +168,51 @@ const { class: className } = Astro.props;
     100% { transform: rotate(0deg) scaleY(1); }
   }
 
+  /* Head nods forward/down and tail flexes back/down at each wing-flap peak */
+  @keyframes crane-nod {
+    0% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    16.67% { transform: rotate(5.5deg); animation-timing-function: ease-in-out; }
+    33.33% { transform: rotate(-0.6deg); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(5.5deg); animation-timing-function: ease-in-out; }
+    66.67% { transform: rotate(-0.6deg); animation-timing-function: ease-in-out; }
+    83.33% { transform: rotate(4.5deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes crane-tail-flex {
+    0% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    16.67% { transform: rotate(5deg); animation-timing-function: ease-in-out; }
+    33.33% { transform: rotate(-0.5deg); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(5deg); animation-timing-function: ease-in-out; }
+    66.67% { transform: rotate(-0.5deg); animation-timing-function: ease-in-out; }
+    83.33% { transform: rotate(4deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes crane-nod-2 {
+    0% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    25% { transform: rotate(5.5deg); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(-0.6deg); animation-timing-function: ease-in-out; }
+    75% { transform: rotate(4.5deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg); }
+  }
+
+  @keyframes crane-tail-flex-2 {
+    0% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
+    25% { transform: rotate(5deg); animation-timing-function: ease-in-out; }
+    50% { transform: rotate(-0.5deg); animation-timing-function: ease-in-out; }
+    75% { transform: rotate(4deg); animation-timing-function: ease-in-out; }
+    100% { transform: rotate(0deg); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .crane-wing,
+    .crane-head,
+    .crane-tail,
+    :global(.brand.is-intro) .crane-head,
+    :global(.brand.is-intro) .crane-tail,
+    :global(.brand.is-replay) .crane-head,
+    :global(.brand.is-replay) .crane-tail,
     :global(.brand.is-intro) .crane-wing,
     :global(.brand.is-replay) .crane-wing {
       animation: none !important;
@@ -146,7 +226,7 @@ const { class: className } = Astro.props;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   if (brand && !reduceMotion.matches) {
-    const wings = Array.from(brand.querySelectorAll<SVGGraphicsElement>('.crane-wing'));
+    const parts = Array.from(brand.querySelectorAll<SVGGraphicsElement>('.crane-wing-far'));
 
     const clear = () => brand.classList.remove('is-intro', 'is-replay');
 
@@ -160,9 +240,9 @@ const { class: className } = Astro.props;
 
     brand.classList.add('is-intro');
 
-    wings.forEach((wing) => {
-      wing.addEventListener('animationend', (event) => {
-        if (event.target === wing) clear();
+    parts.forEach((part) => {
+      part.addEventListener('animationend', (event) => {
+        if (event.target === part) clear();
       });
     });
 
