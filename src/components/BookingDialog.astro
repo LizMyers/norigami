@@ -1,0 +1,233 @@
+---
+// Same Cal.com booking flow as lizm.dev (LizMyers/lizm-astro BookingDialog).
+// Native <dialog>, opened by any [data-chat-open] trigger.
+const CAL = 'https://cal.com/liz-myers-cypfrw';
+---
+
+<dialog class="book" id="book-dialog" aria-labelledby="book-title">
+  <div class="book__panel">
+    <button class="book__close" type="button" data-chat-close aria-label="Close">
+      ×
+    </button>
+
+    <p class="book__eyebrow">Let’s talk</p>
+    <h2 class="book__title" id="book-title">Pick a time that lands in the calendar.</h2>
+
+    <div class="book__choices">
+      <a
+        class="book__choice"
+        href={`${CAL}/15-min-intro?overlayCalendar=true`}
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="book__dur">15<i>min</i></span>
+        <span class="book__rule" aria-hidden="true"></span>
+        <span class="book__lbl">A quick intro — enough to see if we fit.</span>
+      </a>
+      <a
+        class="book__choice"
+        href={`${CAL}/30min?overlayCalendar=true`}
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="book__dur">30<i>min</i></span>
+        <span class="book__rule" aria-hidden="true"></span>
+        <span class="book__lbl">Time for a proper look at your workspace.</span>
+      </a>
+    </div>
+
+    <p class="book__alt">
+      Prefer async?
+      <a href="mailto:hello@norigami.io?subject=Hello%20from%20norigami.io">
+        Email hello@norigami.io
+      </a>
+    </p>
+  </div>
+</dialog>
+
+<style>
+  .book {
+    border: none;
+    padding: 0;
+    background: transparent;
+    max-width: min(36rem, 94vw);
+    width: 100%;
+    margin: auto;
+    color: var(--color-text-primary);
+  }
+
+  .book::backdrop {
+    background: rgba(28, 27, 25, 0.48);
+    backdrop-filter: blur(6px);
+  }
+
+  .book[open] {
+    animation: book-in 0.32s cubic-bezier(0.16, 0.84, 0.3, 1);
+  }
+
+  @keyframes book-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  .book__panel {
+    position: relative;
+    background: var(--color-surface-warm);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    padding: clamp(var(--space-xl), 5vw, var(--space-3xl));
+  }
+
+  .book__eyebrow {
+    margin: 0 0 var(--space-md);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent-primary-hover);
+  }
+
+  .book__close {
+    position: absolute;
+    top: var(--space-md);
+    right: var(--space-md);
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+
+  .book__close:hover {
+    background: var(--color-surface-subtle);
+    color: var(--color-text-primary);
+  }
+
+  .book__title {
+    margin: 0;
+    max-width: 16ch;
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 1rem + 2.4vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .book__choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    margin-top: var(--space-2xl);
+  }
+
+  .book__choice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-card);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.16s ease;
+  }
+
+  .book__choice:hover {
+    border-color: var(--color-accent-primary);
+  }
+
+  .book__dur {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.08ch;
+    font-family: var(--font-heading);
+    font-size: clamp(2.5rem, 1rem + 4vw, 3.5rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+  }
+
+  .book__dur i {
+    font-style: normal;
+    font-family: var(--font-body);
+    font-size: 0.28em;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .book__choice:hover .book__dur {
+    color: var(--color-accent-primary-hover);
+  }
+
+  .book__rule {
+    display: block;
+    width: 2rem;
+    height: 2px;
+    background: var(--color-accent-primary);
+  }
+
+  .book__lbl {
+    max-width: 18ch;
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+  }
+
+  .book__alt {
+    margin: var(--space-xl) 0 0;
+    font-size: 0.95rem;
+    color: var(--color-text-secondary);
+  }
+
+  .book__alt a {
+    color: var(--color-accent-primary-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  @media (max-width: 520px) {
+    .book__choices {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .book[open] {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    if (!target) return;
+
+    const dialog = document.getElementById('book-dialog') as HTMLDialogElement | null;
+
+    if (target.closest('[data-chat-open]')) {
+      event.preventDefault();
+      dialog?.showModal();
+      return;
+    }
+
+    if (target.closest('[data-chat-close]')) {
+      dialog?.close();
+      return;
+    }
+
+    if (target === dialog) {
+      dialog.close();
+    }
+  });
+</script>

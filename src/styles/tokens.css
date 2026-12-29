@@ -25,6 +25,14 @@
   --color-accent-indigo: #3B4D7A;
   --color-accent-ochre: #B08D3E;
 
+  /* Nature (sakura band) — muted matcha + soft blossom, harmonious with Persimmon */
+  --color-surface-matcha: #9BB07A;
+  --color-surface-matcha-deep: #8FA86E;
+  --color-sumi: #1F1A16;
+  --color-sakura: #F6D6DE;
+  --color-sakura-deep: #F2B8C6;
+  --color-text-on-matcha: #1F1A16;
+
   /* Spacing */
   --space-xs: 4px;
   --space-sm: 8px;

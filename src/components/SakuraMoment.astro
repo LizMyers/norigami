@@ -1,0 +1,372 @@
+---
+/**
+ * One full-bleed Japanese nature moment: matcha ground, sumi branches, sakura.
+ * Branches are original hand-drawn inline SVG (sumi-e inspired), not a library.
+ * Petals drift with scroll; static under prefers-reduced-motion.
+ */
+---
+
+<section
+  class="sakura"
+  id="sakura"
+  aria-labelledby="sakura-heading"
+  data-sakura-band
+>
+  <div class="sakura__art" aria-hidden="true">
+    <!-- Left branch: reaches in, sparse, asymmetric -->
+    <svg
+      class="sakura__branch sakura__branch--left"
+      viewBox="0 0 420 520"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      focusable="false"
+    >
+      <path
+        class="sakura__ink"
+        d="M-20 40 C40 70 70 130 78 190 C88 270 48 320 62 390 C72 440 120 470 168 488"
+        stroke="currentColor"
+        stroke-width="3.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        class="sakura__ink"
+        d="M78 190 C120 175 170 155 210 128 C248 102 280 70 312 42"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+      <path
+        class="sakura__ink"
+        d="M70 280 C110 295 150 310 188 348 C210 372 222 402 228 430"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+      <path
+        class="sakura__ink"
+        d="M62 390 C95 378 128 360 152 332"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+      <path
+        class="sakura__ink sakura__ink--soft"
+        d="M210 128 C228 148 236 172 230 198"
+        stroke="currentColor"
+        stroke-width="1.2"
+        stroke-linecap="round"
+      />
+      <!-- blossoms -->
+      <g class="sakura__bloom" transform="translate(308 38)">
+        <path d="M0-10 C3-6 4-2 0 2 C-4-2 -3-6 0-10 Z M8-2 C4-4 0-3 -2 0 C0 3 4 4 8 2 C6-1 8-2 8-2 Z M8 6 C4 4 0 4 -2 0 C0-3 4-4 8-2 C8 1 8 6 8 6 Z M-8 6 C-4 4 0 4 2 0 C0-3 -4-4 -8-2 C-8 1 -8 6 -8 6 Z M-8-2 C-4-4 0-3 2 0 C0 3 -4 4 -8 2 C-6-1 -8-2 -8-2 Z" fill="var(--color-sakura)" />
+        <circle r="2.2" fill="var(--color-sakura-deep)" />
+      </g>
+      <g class="sakura__bloom" transform="translate(248 88) rotate(18)">
+        <path d="M0-9 C2.5-5 3.5-1.5 0 2 C-3.5-1.5 -2.5-5 0-9 Z M7-1.5 C3.5-3.5 0-2.5 -2 0 C0 2.5 3.5 3.5 7 1.5 C5.5-0.5 7-1.5 7-1.5 Z M7 5.5 C3.5 3.5 0 3.5 -2 0 C0-2.5 3.5-3.5 7-1.5 C7 1 7 5.5 7 5.5 Z M-7 5.5 C-3.5 3.5 0 3.5 2 0 C0-2.5 -3.5-3.5 -7-1.5 C-7 1 -7 5.5 -7 5.5 Z M-7-1.5 C-3.5-3.5 0-2.5 2 0 C0 2.5 -3.5 3.5 -7 1.5 C-5.5-0.5 -7-1.5 -7-1.5 Z" fill="var(--color-sakura)" />
+        <circle r="1.9" fill="var(--color-sakura-deep)" />
+      </g>
+      <g class="sakura__bloom" transform="translate(198 140) rotate(-12)">
+        <path d="M0-8 C2-4.5 3-1 0 1.5 C-3-1 -2-4.5 0-8 Z M6.5-1 C3-3 0-2 -1.5 0 C0 2 3 3 6.5 1.5 C5 0 6.5-1 6.5-1 Z M6.5 5 C3 3.5 0 3 -1.5 0 C0-2 3-3 6.5-1 C6.5 1 6.5 5 6.5 5 Z M-6.5 5 C-3 3.5 0 3 1.5 0 C0-2 -3-3 -6.5-1 C-6.5 1 -6.5 5 -6.5 5 Z M-6.5-1 C-3-3 0-2 1.5 0 C0 2 -3 3 -6.5 1.5 C-5 0 -6.5-1 -6.5-1 Z" fill="var(--color-sakura)" />
+        <circle r="1.7" fill="var(--color-sakura-deep)" />
+      </g>
+      <g class="sakura__bloom" transform="translate(152 348) rotate(8)">
+        <path d="M0-9 C2.5-5 3.5-1.5 0 2 C-3.5-1.5 -2.5-5 0-9 Z M7-1.5 C3.5-3.5 0-2.5 -2 0 C0 2.5 3.5 3.5 7 1.5 C5.5-0.5 7-1.5 7-1.5 Z M7 5.5 C3.5 3.5 0 3.5 -2 0 C0-2.5 3.5-3.5 7-1.5 C7 1 7 5.5 7 5.5 Z M-7 5.5 C-3.5 3.5 0 3.5 2 0 C0-2.5 -3.5-3.5 -7-1.5 C-7 1 -7 5.5 -7 5.5 Z M-7-1.5 C-3.5-3.5 0-2.5 2 0 C0 2.5 -3.5 3.5 -7 1.5 C-5.5-0.5 -7-1.5 -7-1.5 Z" fill="var(--color-sakura)" />
+        <circle r="1.9" fill="var(--color-sakura-deep)" />
+      </g>
+      <g class="sakura__bloom" transform="translate(112 402) rotate(-22)">
+        <path d="M0-7 C2-4 2.5-1 0 1.5 C-2.5-1 -2-4 0-7 Z M5.5-1 C2.5-2.5 0-2 -1.5 0 C0 1.5 2.5 2.5 5.5 1 C4.5 0 5.5-1 5.5-1 Z M5.5 4.5 C2.5 3 0 2.5 -1.5 0 C0-1.5 2.5-2.5 5.5-1 C5.5 1 5.5 4.5 5.5 4.5 Z M-5.5 4.5 C-2.5 3 0 2.5 1.5 0 C0-1.5 -2.5-2.5 -5.5-1 C-5.5 1 -5.5 4.5 -5.5 4.5 Z M-5.5-1 C-2.5-2.5 0-2 1.5 0 C0 1.5 -2.5 2.5 -5.5 1 C-4.5 0 -5.5-1 -5.5-1 Z" fill="var(--color-sakura)" />
+        <circle r="1.5" fill="var(--color-sakura-deep)" />
+      </g>
+      <g class="sakura__bloom" transform="translate(176 486) rotate(14)">
+        <path d="M0-8 C2-4.5 3-1 0 1.5 C-3-1 -2-4.5 0-8 Z M6.5-1 C3-3 0-2 -1.5 0 C0 2 3 3 6.5 1.5 C5 0 6.5-1 6.5-1 Z M6.5 5 C3 3.5 0 3 -1.5 0 C0-2 3-3 6.5-1 C6.5 1 6.5 5 6.5 5 Z M-6.5 5 C-3 3.5 0 3 1.5 0 C0-2 -3-3 -6.5-1 C-6.5 1 -6.5 5 -6.5 5 Z M-6.5-1 C-3-3 0-2 1.5 0 C0 2 -3 3 -6.5 1.5 C-5 0 -6.5-1 -6.5-1 Z" fill="var(--color-sakura)" />
+        <circle r="1.6" fill="var(--color-sakura-deep)" />
+      </g>
+      <!-- buds -->
+      <ellipse class="sakura__bud" cx="278" cy="58" rx="3.2" ry="4.8" transform="rotate(-35 278 58)" fill="var(--color-sakura-deep)" opacity="0.85" />
+      <ellipse class="sakura__bud" cx="130" cy="368" rx="2.8" ry="4.2" transform="rotate(25 130 368)" fill="var(--color-sakura-deep)" opacity="0.8" />
+    </svg>
+
+    <!-- Right branch: thinner, higher, less dense -->
+    <svg
+      class="sakura__branch sakura__branch--right"
+      viewBox="0 0 380 360"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      focusable="false"
+    >
+      <path
+        class="sakura__ink"
+        d="M400 20 C340 48 300 90 278 140 C252 198 268 240 242 290 C224 326 180 348 132 352"
+        stroke="currentColor"
+        stroke-width="2.6"
+        stroke-linecap="round"
+      />
+      <path
+        class="sakura__ink"
+        d="M278 140 C240 128 198 108 162 78 C138 58 118 36 98 18"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+      />
+      <path
+        class="sakura__ink sakura__ink--soft"
+        d="M242 290 C210 278 188 252 178 220"
+        stroke="currentColor"
+        stroke-width="1.3"
+        stroke-linecap="round"
+      />
+      <g class="sakura__bloom" transform="translate(100 20) rotate(-8)">
+        <path d="M0-9 C2.5-5 3.5-1.5 0 2 C-3.5-1.5 -2.5-5 0-9 Z M7-1.5 C3.5-3.5 0-2.5 -2 0 C0 2.5 3.5 3.5 7 1.5 C5.5-0.5 7-1.5 7-1.5 Z M7 5.5 C3.5 3.5 0 3.5 -2 0 C0-2.5 3.5-3.5 7-1.5 C7 1 7 5.5 7 5.5 Z M-7 5.5 C-3.5 3.5 0 3.5 2 0 C0-2.5 -3.5-3.5 -7-1.5 C-7 1 -7 5.5 -7 5.5 Z M-7-1.5 C-3.5-3.5 0-2.5 2 0 C0 2.5 -3.5 3.5 -7 1.5 C-5.5-0.5 -7-1.5 -7-1.5 Z" fill="var(--color-sakura)" />
+        <circle r="1.9" fill="var(--color-sakura-deep)" />
+      </g>
+      <g class="sakura__bloom" transform="translate(168 84) rotate(20)">
+        <path d="M0-8 C2-4.5 3-1 0 1.5 C-3-1 -2-4.5 0-8 Z M6.5-1 C3-3 0-2 -1.5 0 C0 2 3 3 6.5 1.5 C5 0 6.5-1 6.5-1 Z M6.5 5 C3 3.5 0 3 -1.5 0 C0-2 3-3 6.5-1 C6.5 1 6.5 5 6.5 5 Z M-6.5 5 C-3 3.5 0 3 1.5 0 C0-2 -3-3 -6.5-1 C-6.5 1 -6.5 5 -6.5 5 Z M-6.5-1 C-3-3 0-2 1.5 0 C0 2 -3 3 -6.5 1.5 C-5 0 -6.5-1 -6.5-1 Z" fill="var(--color-sakura)" />
+        <circle r="1.6" fill="var(--color-sakura-deep)" />
+      </g>
+      <g class="sakura__bloom" transform="translate(186 228) rotate(-16)">
+        <path d="M0-7 C2-4 2.5-1 0 1.5 C-2.5-1 -2-4 0-7 Z M5.5-1 C2.5-2.5 0-2 -1.5 0 C0 1.5 2.5 2.5 5.5 1 C4.5 0 5.5-1 5.5-1 Z M5.5 4.5 C2.5 3 0 2.5 -1.5 0 C0-1.5 2.5-2.5 5.5-1 C5.5 1 5.5 4.5 5.5 4.5 Z M-5.5 4.5 C-2.5 3 0 2.5 1.5 0 C0-1.5 -2.5-2.5 -5.5-1 C-5.5 1 -5.5 4.5 -5.5 4.5 Z M-5.5-1 C-2.5-2.5 0-2 1.5 0 C0 1.5 -2.5 2.5 -5.5 1 C-4.5 0 -5.5-1 -5.5-1 Z" fill="var(--color-sakura)" />
+        <circle r="1.4" fill="var(--color-sakura-deep)" />
+      </g>
+      <g class="sakura__bloom" transform="translate(140 348) rotate(10)">
+        <path d="M0-8 C2-4.5 3-1 0 1.5 C-3-1 -2-4.5 0-8 Z M6.5-1 C3-3 0-2 -1.5 0 C0 2 3 3 6.5 1.5 C5 0 6.5-1 6.5-1 Z M6.5 5 C3 3.5 0 3 -1.5 0 C0-2 3-3 6.5-1 C6.5 1 6.5 5 6.5 5 Z M-6.5 5 C-3 3.5 0 3 1.5 0 C0-2 -3-3 -6.5-1 C-6.5 1 -6.5 5 -6.5 5 Z M-6.5-1 C-3-3 0-2 1.5 0 C0 2 -3 3 -6.5 1.5 C-5 0 -6.5-1 -6.5-1 Z" fill="var(--color-sakura)" />
+        <circle r="1.6" fill="var(--color-sakura-deep)" />
+      </g>
+      <ellipse class="sakura__bud" cx="220" cy="100" rx="2.6" ry="4" transform="rotate(40 220 100)" fill="var(--color-sakura-deep)" opacity="0.8" />
+    </svg>
+
+    <!-- Falling petals (positions set in CSS; drift via --sakura-progress) -->
+    <div class="sakura__petals" data-sakura-petals>
+      {
+        Array.from({ length: 14 }).map((_, i) => (
+          <span class={`sakura__petal sakura__petal--${i + 1}`} />
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="sakura__content">
+    <p class="sakura__eyebrow">Ma · 間</p>
+    <h2 id="sakura-heading" class="sakura__title">
+      Calm systems, at agentic speed.
+    </h2>
+    <p class="sakura__lede">
+      Space to breathe. Structure that holds. The same data — folded with care.
+    </p>
+  </div>
+</section>
+
+<style>
+  .sakura {
+    --sakura-progress: 0;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(4.5rem, 12vh, 7.5rem);
+    background:
+      linear-gradient(
+        165deg,
+        var(--color-surface-matcha) 0%,
+        var(--color-surface-matcha-deep) 100%
+      );
+    color: var(--color-text-on-matcha);
+  }
+
+  .sakura__art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .sakura__branch {
+    position: absolute;
+    color: var(--color-sumi);
+    opacity: 0.92;
+  }
+
+  .sakura__branch--left {
+    left: -4%;
+    top: -6%;
+    width: min(42vw, 420px);
+    height: auto;
+  }
+
+  .sakura__branch--right {
+    right: -3%;
+    top: 8%;
+    width: min(34vw, 340px);
+    height: auto;
+  }
+
+  .sakura__ink {
+    fill: none;
+  }
+
+  .sakura__ink--soft {
+    opacity: 0.72;
+  }
+
+  .sakura__content {
+    position: relative;
+    z-index: 2;
+    width: min(40rem, calc(100% - 2 * clamp(24px, 6vw, 72px)));
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .sakura__eyebrow {
+    margin: 0 0 var(--space-md);
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-sumi) 72%, var(--color-surface-matcha));
+  }
+
+  .sakura__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: clamp(1.7rem, 1rem + 2.2vw, 2.45rem);
+    line-height: 1.28;
+    letter-spacing: -0.012em;
+    color: var(--color-text-on-matcha);
+    text-wrap: balance;
+  }
+
+  .sakura__lede {
+    margin: var(--space-md) auto 0;
+    max-width: 34ch;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: color-mix(in srgb, var(--color-sumi) 78%, var(--color-surface-matcha));
+  }
+
+  .sakura__petals {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .sakura__petal {
+    position: absolute;
+    width: 10px;
+    height: 12px;
+    border-radius: 70% 0 70% 0;
+    background: var(--color-sakura);
+    opacity: 0.78;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-sakura-deep) 35%, transparent);
+    transform:
+      translate3d(
+        calc(var(--sakura-progress) * var(--petal-drift, 18) * 1px),
+        calc(var(--sakura-progress) * var(--petal-fall, 120) * 1px),
+        0
+      )
+      rotate(calc(var(--petal-rot, 0deg) + var(--sakura-progress) * var(--petal-spin, 40deg)));
+    will-change: transform;
+  }
+
+  /* Keep petals in the side margins so the centred copy stays clear */
+  .sakura__petal--1 { --petal-fall: 160; --petal-drift: 18; --petal-rot: 12deg; --petal-spin: 55deg; left: 6%; top: 8%; width: 9px; height: 11px; }
+  .sakura__petal--2 { --petal-fall: 200; --petal-drift: -14; --petal-rot: -18deg; --petal-spin: -48deg; left: 14%; top: 3%; width: 11px; height: 13px; background: var(--color-sakura-deep); opacity: 0.7; }
+  .sakura__petal--3 { --petal-fall: 140; --petal-drift: 10; --petal-rot: 28deg; --petal-spin: 36deg; left: 22%; top: 18%; }
+  .sakura__petal--4 { --petal-fall: 220; --petal-drift: -18; --petal-rot: -8deg; --petal-spin: -62deg; left: 10%; top: 36%; width: 8px; height: 10px; }
+  .sakura__petal--5 { --petal-fall: 170; --petal-drift: 16; --petal-rot: 40deg; --petal-spin: 44deg; left: 78%; top: 6%; background: var(--color-sakura-deep); opacity: 0.65; }
+  .sakura__petal--6 { --petal-fall: 190; --petal-drift: -10; --petal-rot: -22deg; --petal-spin: -30deg; left: 86%; top: 4%; width: 12px; height: 14px; }
+  .sakura__petal--7 { --petal-fall: 150; --petal-drift: 22; --petal-rot: 6deg; --petal-spin: 50deg; left: 72%; top: 16%; }
+  .sakura__petal--8 { --petal-fall: 210; --petal-drift: -16; --petal-rot: -34deg; --petal-spin: -40deg; left: 92%; top: 12%; width: 9px; height: 11px; }
+  .sakura__petal--9 { --petal-fall: 130; --petal-drift: 12; --petal-rot: 16deg; --petal-spin: 28deg; left: 8%; top: 52%; width: 8px; height: 9px; opacity: 0.55; }
+  .sakura__petal--10 { --petal-fall: 180; --petal-drift: -12; --petal-rot: -12deg; --petal-spin: -52deg; left: 18%; top: 64%; }
+  .sakura__petal--11 { --petal-fall: 240; --petal-drift: 16; --petal-rot: 24deg; --petal-spin: 60deg; left: 82%; top: 48%; width: 11px; height: 13px; background: var(--color-sakura-deep); opacity: 0.6; }
+  .sakura__petal--12 { --petal-fall: 160; --petal-drift: -22; --petal-rot: -28deg; --petal-spin: -35deg; left: 90%; top: 58%; }
+  .sakura__petal--13 { --petal-fall: 200; --petal-drift: 8; --petal-rot: 10deg; --petal-spin: 42deg; left: 4%; top: 72%; width: 7px; height: 9px; opacity: 0.5; }
+  .sakura__petal--14 { --petal-fall: 175; --petal-drift: -14; --petal-rot: -6deg; --petal-spin: -45deg; left: 76%; top: 70%; width: 10px; height: 12px; opacity: 0.58; }
+
+  @media (max-width: 720px) {
+    .sakura__branch--left {
+      width: min(62vw, 260px);
+      left: -18%;
+      top: -8%;
+      opacity: 0.78;
+    }
+
+    .sakura__branch--right {
+      width: min(48vw, 200px);
+      right: -20%;
+      top: 22%;
+      opacity: 0.72;
+    }
+
+    .sakura__petal--3,
+    .sakura__petal--4,
+    .sakura__petal--7,
+    .sakura__petal--9,
+    .sakura__petal--10,
+    .sakura__petal--11,
+    .sakura__petal--12,
+    .sakura__petal--13,
+    .sakura__petal--14 {
+      display: none;
+    }
+
+    .sakura__petal {
+      --petal-fall: 90;
+      --petal-drift: 8;
+      opacity: 0.55;
+    }
+
+    .sakura__petal--1 { left: 4%; top: 10%; }
+    .sakura__petal--2 { left: 10%; top: 4%; }
+    .sakura__petal--5 { left: 86%; top: 8%; }
+    .sakura__petal--6 { left: 92%; top: 18%; }
+    .sakura__petal--8 { left: 88%; top: 62%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sakura__petal {
+      transform: rotate(var(--petal-rot, 0deg));
+    }
+  }
+</style>
+
+<script>
+  const band = document.querySelector<HTMLElement>('[data-sakura-band]');
+  if (!band) {
+    // no-op
+  } else {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const update = () => {
+      if (reduce.matches) {
+        band.style.setProperty('--sakura-progress', '0');
+        return;
+      }
+
+      const rect = band.getBoundingClientRect();
+      const view = window.innerHeight || 1;
+      // 0 when section bottom enters view → 1 when section top leaves
+      const start = view;
+      const end = -rect.height;
+      const raw = (start - rect.top) / (start - end);
+      const progress = Math.min(1, Math.max(0, raw));
+      band.style.setProperty('--sakura-progress', progress.toFixed(4));
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        update();
+        ticking = false;
+      });
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    reduce.addEventListener?.('change', update);
+  }
+</script>

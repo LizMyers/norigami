@@ -1,223 +1,676 @@
 ---
-import '../styles/tokens.css';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SiteNav from '../components/SiteNav.astro';
+import BookingDialog from '../components/BookingDialog.astro';
 import NorigamiCrane from '../components/NorigamiCrane.astro';
+import SakuraMoment from '../components/SakuraMoment.astro';
 
-const title = 'Norigami Studios — Coming Q1 2027';
+const title = 'Norigami — Simple systems at agentic speed';
 const description =
-  'Norigami Studios is opening in early 2027 — simple systems at agentic speed.';
+  'Notion consulting for human + AI agent teams. The same old data, folded into something with new dimension.';
+
+const services = [
+  {
+    title: 'Workspace design & cleanup',
+    body: 'Structure, naming, and navigation that make Notion feel calm again — for people and agents alike.',
+  },
+  {
+    title: 'Ops systems for agentic teams',
+    body: 'Shared databases, handoffs, and workflows built so human judgment and agent speed can share one source of truth.',
+  },
+  {
+    title: 'Training & coaching',
+    body: 'Short, practical sessions so your team can keep the fold tidy after the engagement ends.',
+  },
+];
+
+const samples = [
+  {
+    title: 'Felix',
+    body: 'A Notion Formula IDE with built-in lessons. Coming soon.',
+    href: null,
+    mediaLabel: 'Demo media — TBD',
+    status: 'Coming soon',
+  },
+  {
+    title: '[Placeholder — demo title]',
+    body: 'One-line description — Liz to supply.',
+    href: null,
+    mediaLabel: 'Image or video — TBD',
+    status: 'Placeholder',
+  },
+  {
+    title: '[Placeholder — demo title]',
+    body: 'One-line description — Liz to supply.',
+    href: null,
+    mediaLabel: 'Image or video — TBD',
+    status: 'Placeholder',
+  },
+];
+
+const year = new Date().getFullYear();
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#F5F7ED" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href="https://norigami.io/" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Shippori+Mincho:wght@400;500;600&family=Yuji+Syuku&display=swap"
-      rel="stylesheet"
-    />
-    <title>{title}</title>
-  </head>
-  <body>
-    <main class="page">
-      <div class="content">
-        <header class="brand-bar">
-          <div class="brand" tabindex="0" aria-label="Norigami">
-            <NorigamiCrane class="brand__crane" />
-            <span class="brand__wordmark">Norigami</span>
-          </div>
-          <a class="proto-link" href="/test-hero">Hero Prototype →</a>
-        </header>
+<SiteLayout title={title} description={description}>
+  <div class="page" id="top">
+    <SiteNav />
 
-        <section class="hero" aria-labelledby="hero-heading">
-          <p class="eyebrow">Notion Architecture · Design Systems · Coming Q1 2027</p>
-          <h1 id="hero-heading" class="display">
-            Simple systems at agentic speed.
-          </h1>
-          <p class="lede">
-            Norigami Studios is opening in early 2027 — bringing design-systems rigor and
-            folded-paper clarity to your Notion workspace.
+    <main id="main">
+      <!-- Hero: brand, tagline, value, book. Hook for a future light crane moment — not /test-hero. -->
+      <section class="hero" aria-labelledby="hero-heading" data-hero-hook="static-crane">
+        <div class="shell hero__grid">
+          <div class="hero__copy">
+            <p class="brand-lockup" aria-label="Norigami">
+              <span class="brand-lockup__word">Norigami</span>
+            </p>
+            <h1 id="hero-heading" class="hero__tagline">
+              Simple systems at agentic speed
+            </h1>
+            <p class="hero__lede">
+              Notion, folded for human + AI agent teams — the same data, with new dimension.
+            </p>
+            <div class="hero__actions">
+              <button class="btn btn--primary" type="button" data-chat-open aria-haspopup="dialog">
+                Book a call
+              </button>
+              <a class="btn btn--ghost" href="#offer">See the First Fold</a>
+            </div>
+          </div>
+
+          <div class="hero__visual" aria-hidden="true">
+            <div class="hero__crane-wrap">
+              <NorigamiCrane class="hero__crane" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Featured entry offer -->
+      <section class="section offer" id="offer" aria-labelledby="offer-heading">
+        <div class="shell">
+          <p class="section__eyebrow">Featured offer</p>
+          <article class="offer-card">
+            <div class="offer-card__main">
+              <h2 id="offer-heading" class="offer-card__title">The First Fold</h2>
+              <p class="offer-card__body">
+                A fixed-scope Notion workspace audit with a written plan — where to simplify,
+                what to keep, and how to fold the rest for smoother operations.
+              </p>
+              <dl class="offer-card__meta">
+                <div>
+                  <dt>Duration</dt>
+                  <dd><span class="placeholder">[TBD]</span></dd>
+                </div>
+                <div>
+                  <dt>Price</dt>
+                  <dd><span class="placeholder">[TBD]</span></dd>
+                </div>
+              </dl>
+            </div>
+            <div class="offer-card__aside">
+              <button class="btn btn--primary" type="button" data-chat-open aria-haspopup="dialog">
+                Book a call
+              </button>
+              <p class="offer-card__note">
+                Start with a short intro. We’ll see if the First Fold is the right next step.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Services -->
+      <section class="section services" id="services" aria-labelledby="services-heading">
+        <div class="shell">
+          <header class="section__head">
+            <p class="section__eyebrow">Services</p>
+            <h2 id="services-heading" class="section__title">Quiet systems. Clear handoffs.</h2>
+          </header>
+
+          <ul class="service-grid">
+            {
+              services.map((service) => (
+                <li class="service-card">
+                  <h3 class="service-card__title">{service.title}</h3>
+                  <p class="service-card__body">{service.body}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- One Japanese nature moment — matcha + sumi sakura; rest of page stays clean -->
+      <SakuraMoment />
+
+      <!-- Work samples -->
+      <section class="section work" id="work" aria-labelledby="work-heading">
+        <div class="shell">
+          <header class="section__head">
+            <p class="section__eyebrow">Work samples</p>
+            <h2 id="work-heading" class="section__title">Quick demos</h2>
+            <p class="section__lede">
+              Three slots for short demos. Felix is first; the rest land when Liz supplies them.
+            </p>
+          </header>
+
+          <ul class="sample-grid">
+            {
+              samples.map((sample) => (
+                <li class="sample-card">
+                  <div class="sample-card__media" role="img" aria-label={sample.mediaLabel}>
+                    <span>{sample.mediaLabel}</span>
+                  </div>
+                  <div class="sample-card__body">
+                    <div class="sample-card__top">
+                      <h3 class="sample-card__title">{sample.title}</h3>
+                      <span class="sample-card__status">{sample.status}</span>
+                    </div>
+                    <p class="sample-card__desc">{sample.body}</p>
+                    {sample.href ? (
+                      <a class="sample-card__link" href={sample.href}>
+                        View demo
+                      </a>
+                    ) : (
+                      <span class="sample-card__link sample-card__link--muted">
+                        Link — TBD
+                      </span>
+                    )}
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="section about" id="about" aria-labelledby="about-heading">
+        <div class="shell about__grid">
+          <div>
+            <p class="section__eyebrow">About</p>
+            <h2 id="about-heading" class="section__title">Liz Myers</h2>
+          </div>
+          <div class="about__copy">
+            <p>
+              Senior UX designer and design engineer. Notion expert — working toward
+              Notion Admin certification. Norigami is her studio for folding team data
+              into systems that stay clear under agentic speed.
+            </p>
+            <p>
+              More work and writing at
+              <a href="https://lizm.dev" target="_blank" rel="noopener">lizm.dev</a>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final booking CTA -->
+      <section class="section cta" id="contact" aria-labelledby="cta-heading">
+        <div class="shell cta__panel">
+          <h2 id="cta-heading" class="cta__title">Ready for a first fold?</h2>
+          <p class="cta__lede">
+            Book a short intro call. Pick a time that lands straight in the calendar.
           </p>
-        </section>
-
-        <footer class="footer">
-          <span class="footer__rule" aria-hidden="true"></span>
-          <div class="footer__row">
-            <p>© 2027 Norigami Studios · Dublin · London · Remote</p>
-            <p>norigami.io</p>
-          </div>
-        </footer>
-      </div>
+          <button class="btn btn--primary" type="button" data-chat-open aria-haspopup="dialog">
+            Book a call
+          </button>
+        </div>
+      </section>
     </main>
-  </body>
-</html>
 
-<style is:global>
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
+    <footer class="footer">
+      <div class="shell footer__row">
+        <p class="footer__brand">© {year} Norigami</p>
+        <a class="footer__mail" href="mailto:hello@norigami.io">hello@norigami.io</a>
+        <p class="footer__place">Dublin · London · Remote</p>
+      </div>
+    </footer>
+  </div>
 
-  html,
-  body {
-    margin: 0;
-    padding: 0;
-  }
-
-  body {
-    background: var(--color-surface-page);
-    color: var(--color-text-primary);
-    font-family: var(--font-body);
-    font-weight: 400;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-</style>
+  <BookingDialog />
+</SiteLayout>
 
 <style>
   .page {
     min-height: 100svh;
-    display: flex;
-    justify-content: center;
-    padding: clamp(var(--space-2xl), 8vh, 96px) clamp(var(--space-lg), 6vw, 96px);
+    background:
+      radial-gradient(ellipse 90% 55% at 88% -8%, rgba(192, 103, 60, 0.07), transparent 55%),
+      radial-gradient(ellipse 70% 45% at 0% 18%, rgba(94, 113, 76, 0.05), transparent 50%),
+      var(--color-surface-page);
   }
 
-  .content {
-    width: 100%;
-    max-width: 880px;
-    display: flex;
-    flex-direction: column;
+  .shell {
+    width: min(960px, calc(100% - 2 * clamp(24px, 6vw, 72px)));
+    margin-inline: auto;
   }
 
-  .brand-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md);
-  }
-
-  .proto-link {
+  /* —— Buttons —— */
+  .btn {
     display: inline-flex;
     align-items: center;
-    padding: 7px 14px;
-    border-radius: var(--radius-full);
-    border: 1px solid var(--color-border-subtle);
-    background: var(--color-surface-warm);
-    color: var(--color-text-secondary);
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
-    white-space: nowrap;
-  }
-
-  .proto-link:hover {
-    border-color: var(--color-accent-primary);
-    color: var(--color-accent-primary-hover);
-    background: var(--color-surface-tint-persimmon);
-  }
-
-  /* Brand lockup — crane tail tip sits flush left with the hero text */
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-  }
-
-  .brand {
-    outline: none;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
     border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   }
 
-  .brand:focus-visible {
-    outline: 2px solid var(--color-accent-primary);
-    outline-offset: 6px;
+  .btn--primary {
+    border: 1px solid var(--color-accent-primary);
+    background: var(--color-accent-primary);
+    color: var(--color-text-inverse);
   }
 
-  .brand :global(.brand__crane) {
-    display: block;
-    width: clamp(64px, 8vw, 88px);
-    height: auto;
-    overflow: visible;
+  .btn--primary:hover {
+    border-color: var(--color-accent-primary-hover);
+    background: var(--color-accent-primary-hover);
   }
 
-  .brand__wordmark {
-    font-family: var(--font-logo);
-    font-weight: 400;
-    font-size: clamp(32px, 4.2vw, 44px);
-    line-height: 1;
+  .btn--ghost {
+    border: 1px solid var(--color-border-subtle);
+    background: transparent;
     color: var(--color-text-primary);
   }
 
-  .hero {
-    margin-top: clamp(var(--space-3xl), 12vh, 128px);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-lg);
-  }
-
-  .eyebrow {
-    margin: 0;
-    font-family: var(--font-body);
-    font-weight: 500;
-    font-size: 12px;
-    line-height: 1.5;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  .btn--ghost:hover {
+    border-color: var(--color-accent-primary);
     color: var(--color-accent-primary-hover);
   }
 
-  .display {
+  .placeholder {
+    display: inline-block;
+    padding: 1px 8px;
+    border: 1px dashed color-mix(in srgb, var(--color-accent-primary) 55%, var(--color-border-subtle));
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-primary-soft);
+    color: var(--color-accent-primary-hover);
+    font-size: 0.92em;
+    font-weight: 500;
+  }
+
+  /* —— Hero —— */
+  .hero {
+    padding-block: clamp(var(--space-3xl), 12vh, 7rem) clamp(var(--space-3xl), 10vh, 6rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: clamp(var(--space-xl), 6vw, 5rem);
+    align-items: center;
+  }
+
+  .brand-lockup {
+    margin: 0 0 var(--space-lg);
+  }
+
+  .brand-lockup__word {
+    font-family: var(--font-logo);
+    font-size: clamp(2.75rem, 1.5rem + 5vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--color-text-primary);
+  }
+
+  .hero__tagline {
     margin: 0;
-    max-width: 16ch;
+    max-width: 12ch;
     font-family: var(--font-heading);
-    font-weight: 600;
-    font-size: clamp(40px, 6.4vw, 72px);
-    line-height: 1.12;
-    letter-spacing: -0.005em;
+    font-weight: 500;
+    font-size: clamp(1.65rem, 1rem + 2.2vw, 2.35rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
     color: var(--color-text-primary);
     text-wrap: balance;
   }
 
-  .lede {
-    margin: var(--space-sm) 0 0;
-    max-width: 54ch;
-    font-family: var(--font-body);
-    font-weight: 400;
-    font-size: clamp(18px, 1.6vw, 20px);
-    line-height: 1.6;
+  .hero__lede {
+    margin: var(--space-lg) 0 0;
+    max-width: 36ch;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.55;
     color: var(--color-text-secondary);
     text-wrap: pretty;
   }
 
-  .footer {
-    margin-top: auto;
-    padding-top: clamp(var(--space-3xl), 14vh, 144px);
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-xl);
   }
 
-  .footer__rule {
-    display: block;
-    width: var(--space-2xl);
-    height: 2px;
-    background: var(--color-accent-primary);
-    margin-bottom: var(--space-lg);
+  .hero__visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .hero__crane-wrap {
+    width: min(280px, 70%);
+    animation: crane-settle 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero__crane-wrap :global(.hero__crane) {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    filter: drop-shadow(0 18px 28px rgba(161, 77, 41, 0.12));
+  }
+
+  @keyframes crane-settle {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* —— Sections —— */
+  .section {
+    padding-block: clamp(var(--space-3xl), 9vh, 5.5rem);
+  }
+
+  .section__eyebrow {
+    margin: 0 0 var(--space-sm);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-accent-primary-hover);
+  }
+
+  .section__head {
+    margin-bottom: clamp(var(--space-xl), 4vw, var(--space-2xl));
+    max-width: 40rem;
+  }
+
+  .section__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: clamp(1.55rem, 1rem + 1.6vw, 2rem);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .section__lede {
+    margin: var(--space-md) 0 0;
+    max-width: 42ch;
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  /* —— Offer —— */
+  .offer {
+    padding-top: 0;
+  }
+
+  .offer-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+    gap: clamp(var(--space-lg), 4vw, var(--space-3xl));
+    padding: clamp(var(--space-xl), 4vw, var(--space-2xl));
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-warm);
+  }
+
+  .offer-card__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: clamp(1.75rem, 1rem + 2vw, 2.25rem);
+    line-height: 1.2;
+  }
+
+  .offer-card__body {
+    margin: var(--space-md) 0 0;
+    max-width: 48ch;
+    color: var(--color-text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+
+  .offer-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xl);
+    margin: var(--space-xl) 0 0;
+  }
+
+  .offer-card__meta div {
+    margin: 0;
+  }
+
+  .offer-card__meta dt {
+    margin: 0 0 4px;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .offer-card__meta dd {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-text-primary);
+  }
+
+  .offer-card__aside {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-md);
+    padding-top: var(--space-sm);
+    border-top: none;
+  }
+
+  .offer-card__note {
+    margin: 0;
+    max-width: 28ch;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+
+  /* —— Services —— */
+  .service-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .service-card {
+    padding: var(--space-xl) var(--space-lg) var(--space-xl) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .service-card + .service-card {
+    padding-left: var(--space-lg);
+    border-left: 1px solid var(--color-border-subtle);
+  }
+
+  .service-card__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+
+  .service-card__body {
+    margin: var(--space-md) 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  /* —— Work samples —— */
+  .sample-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .sample-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-card);
+    overflow: hidden;
+  }
+
+  .sample-card__media {
+    aspect-ratio: 16 / 10;
+    display: grid;
+    place-items: center;
+    background:
+      linear-gradient(135deg, var(--color-surface-tint-persimmon), var(--color-surface-subtle));
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-align: center;
+    padding: var(--space-md);
+  }
+
+  .sample-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-md) var(--space-lg);
+    flex: 1;
+  }
+
+  .sample-card__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .sample-card__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: 1.1rem;
+  }
+
+  .sample-card__status {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-accent-primary-hover);
+  }
+
+  .sample-card__desc {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .sample-card__link {
+    margin-top: auto;
+    padding-top: var(--space-sm);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-accent-primary-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .sample-card__link--muted {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-weight: 400;
+  }
+
+  /* —— About —— */
+  .about__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: clamp(var(--space-lg), 4vw, var(--space-3xl));
+    align-items: start;
+  }
+
+  .about__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    max-width: 48ch;
+  }
+
+  .about__copy p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .about__copy a {
+    color: var(--color-accent-primary-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  /* —— Final CTA —— */
+  .cta__panel {
+    padding: clamp(var(--space-2xl), 6vw, var(--space-3xl)) 0;
+    border-top: 1px solid var(--color-border-subtle);
+    border-bottom: 1px solid var(--color-border-subtle);
+    text-align: center;
+  }
+
+  .cta__title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: clamp(1.65rem, 1rem + 1.8vw, 2.15rem);
+  }
+
+  .cta__lede {
+    margin: var(--space-md) auto var(--space-xl);
+    max-width: 36ch;
+    color: var(--color-text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.55;
+  }
+
+  /* —— Footer —— */
+  .footer {
+    padding-block: var(--space-2xl);
   }
 
   .footer__row {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-sm) var(--space-lg);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 13.5px;
     color: var(--color-text-secondary);
   }
 
@@ -225,9 +678,49 @@ const description =
     margin: 0;
   }
 
-  @media (max-width: 480px) {
-    .brand {
-      gap: var(--space-sm);
+  .footer__mail {
+    color: var(--color-accent-primary-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  /* —— Responsive —— */
+  @media (max-width: 860px) {
+    .hero__grid,
+    .offer-card,
+    .about__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .hero__visual {
+      order: -1;
+      justify-content: flex-start;
+    }
+
+    .hero__crane-wrap {
+      width: min(180px, 46vw);
+    }
+
+    .service-grid,
+    .sample-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .service-card,
+    .service-card + .service-card {
+      padding: var(--space-lg) 0;
+      border-left: none;
+    }
+
+    .offer-card__aside {
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--color-border-subtle);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__crane-wrap {
+      animation: none;
     }
   }
 </style>
