@@ -3,6 +3,7 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import SiteNav from '../components/SiteNav.astro';
 import BookingDialog from '../components/BookingDialog.astro';
 import NorigamiCrane from '../components/NorigamiCrane.astro';
+import SakuraMoment from '../components/SakuraMoment.astro';
 
 const title = 'Norigami — Simple systems at agentic speed';
 const description =
@@ -138,6 +139,9 @@ const year = new Date().getFullYear();
           </ul>
         </div>
       </section>
+
+      <!-- One Japanese nature moment — matcha + sumi sakura; rest of page stays clean -->
+      <SakuraMoment />
 
       <!-- Work samples -->
       <section class="section work" id="work" aria-labelledby="work-heading">
