@@ -299,6 +299,9 @@
       opacity: 0.72;
     }
 
+    .sakura__petal--3,
+    .sakura__petal--4,
+    .sakura__petal--7,
     .sakura__petal--9,
     .sakura__petal--10,
     .sakura__petal--11,
@@ -307,6 +310,18 @@
     .sakura__petal--14 {
       display: none;
     }
+
+    .sakura__petal {
+      --petal-fall: 90;
+      --petal-drift: 8;
+      opacity: 0.55;
+    }
+
+    .sakura__petal--1 { left: 4%; top: 10%; }
+    .sakura__petal--2 { left: 10%; top: 4%; }
+    .sakura__petal--5 { left: 86%; top: 8%; }
+    .sakura__petal--6 { left: 92%; top: 18%; }
+    .sakura__petal--8 { left: 88%; top: 62%; }
   }
 
   @media (prefers-reduced-motion: reduce) {
